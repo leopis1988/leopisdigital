@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#0b6b3a"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><title>Leopis Shop</title>
 <style>
@@ -32,6 +33,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #cfd6dd;border-ra
 .big{width:100%;border:0;background:#0b6b3a;color:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:600;margin-top:8px;display:block;text-align:center;text-decoration:none}.big.g{background:#25a244}
 .x{float:right;border:0;background:none;font-size:26px}#dimg{width:100%;aspect-ratio:1;object-fit:contain;background:#f1f3f5;border-radius:12px}
 .meta{color:#555;font-size:13px;margin:6px 0}#empty{text-align:center;padding:40px;color:#777}
+.policy-links{margin:4px 0;text-align:center;font-size:12px}.policy-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;color:#0b6b3a}
 </style></head><body>
 <header><div class="top"><img src="logo.png" alt=""><h1>Leopis Shop</h1><button id="inst" hidden>⬇</button><button id="shr" aria-label="Share app">📤</button><button data-l="en">EN</button><button data-l="si">සිං</button><button data-l="ta">தமிழ்</button></div>
 <input id="q" type="search" data-ip="search"></header>
@@ -43,7 +45,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #cfd6dd;border-ra
 <div class="sheet" id="cartSheet"><div><button class="x" data-close>×</button><h2 data-i="cart"></h2><div id="lines"></div><div class="sum" id="sum"></div><button class="big" id="toCheckout" data-i="checkout"></button></div></div>
 <div class="sheet" id="coSheet"><div><button class="x" data-close>×</button><h2 data-i="checkout"></h2>
 <input id="cName" data-ip="name" autocomplete="name"><input id="cPhone" type="tel" data-ip="phone" autocomplete="tel"><textarea id="cAddr" rows="3" data-ip="address"></textarea>
-<select id="pay"><option value="cod" data-i="codOption"></option><option value="bank" data-i="bankOption"></option></select><div class="sum" id="sum2"></div><button class="big g" id="send"></button></div></div>
+<select id="pay"><option value="cod" data-i="codOption"></option><option value="bank" data-i="bankOption"></option></select><p class="policy-links"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p><div class="sum" id="sum2"></div><button class="big g" id="send"></button></div></div>
 
 <script>
 const T={"en":{"search":"Search name, product code, or category…","all":"All categories","cart":"Cart","add":"Add to cart","total":"Total","name":"Your name","phone":"Phone number","address":"Delivery address","codOption":"Cash on delivery","bankOption":"Bank transfer","order":"Order via WhatsApp","empty":"Your cart is empty","none":"No products found","viewCart":"View cart","checkout":"Checkout","fill":"Please enter your name, mobile number and delivery address.","wa":"Confirm photo & details on WhatsApp","payment":"Payment method","remove":"Remove","allp":"All products"},"si":{"search":"නම, නිෂ්පාදන කේතය හෝ ප්‍රවර්ගය අනුව සොයන්න…","all":"සියලුම ප්‍රවර්ග","cart":"කරත්තය","add":"කරත්තයට එක් කරන්න","total":"මුළු මුදල","name":"ඔබේ නම","phone":"දුරකථන අංකය","address":"බෙදාහැරීමේ ලිපිනය","codOption":"භාණ්ඩ ලැබුණු පසු මුදල් ගෙවීම","bankOption":"බැංකු මාරු කිරීම","order":"WhatsApp හරහා ඇණවුම් කරන්න","empty":"කරත්තය හිස්ය","none":"නිෂ්පාදන හමු නොවීය","viewCart":"කරත්තය බලන්න","checkout":"ගෙවීමට යන්න","fill":"කරුණාකර නම, ජංගම දුරකථන අංකය සහ ලිපිනය ඇතුළත් කරන්න.","wa":"WhatsApp හරහා සැබෑ ඡායාරූප සහ විස්තර","payment":"ගෙවීමේ ක්‍රමය","remove":"ඉවත් කරන්න","allp":"සියලුම නිෂ්පාදන"},"ta":{"search":"பெயர், தயாரிப்பு குறியீடு அல்லது வகை மூலம் தேடுங்கள்…","all":"அனைத்து வகைகள்","cart":"வண்டி","add":"வண்டியில் சேர்","total":"மொத்தம்","name":"உங்கள் பெயர்","phone":"தொலைபேசி எண்","address":"விநியோக முகவரி","codOption":"பொருள் கிடைத்ததும் பணம்","bankOption":"வங்கி பரிமாற்றம்","order":"WhatsApp மூலம் ஆர்டர் செய்யுங்கள்","empty":"வண்டி காலியாக உள்ளது","none":"பொருட்கள் எதுவும் இல்லை","viewCart":"வண்டியைப் பார்க்க","checkout":"செலுத்தி முடிக்க","fill":"பெயர், கைபேசி எண் மற்றும் விநியோக முகவரியை உள்ளிடவும்.","wa":"WhatsApp மூலம் உண்மையான படங்கள் மற்றும் விவரங்கள்","payment":"கட்டண முறை","remove":"நீக்கு","allp":"அனைத்து பொருட்கள்"}};

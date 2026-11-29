@@ -2,7 +2,6 @@
 """Generate crawlable product/category pages and a sitemap from products_final.json."""
 from __future__ import annotations
 
-import csv
 import html
 import json
 import math
@@ -21,8 +20,8 @@ INDEX_PATH = ROOT_DIR / "index.html"
 PRODUCTS_DIR = ROOT_DIR / "products"
 CATEGORIES_DIR = ROOT_DIR / "categories"
 SITEMAP_PATH = ROOT_DIR / "sitemap.xml"
+ROBOTS_PATH = ROOT_DIR / "robots.txt"
 CATEGORY_SEO_PATH = ROOT_DIR / "category_seo.json"
-FEED_PATH = ROOT_DIR / "google-merchant-feed.tsv"
 CAMPAIGN_IDS_PATH = ROOT_DIR / "meta_campaign_ids.json"
 FEATURED_PAGE_PATH = ROOT_DIR / "featured-products.html"
 FEATURED_PAGE_URL = f"{ROOT}/featured-products.html"
@@ -31,6 +30,8 @@ POLICY_PAGE_URLS = [
     f"{ROOT}/delivery.html",
     f"{ROOT}/returns-warranty.html",
     f"{ROOT}/contact.html",
+    f"{ROOT}/privacy.html",
+    f"{ROOT}/terms.html",
 ]
 CATEGORY_LINKS_BEGIN = "<!-- SEO_CATEGORY_LINKS_BEGIN -->"
 CATEGORY_LINKS_END = "<!-- SEO_CATEGORY_LINKS_END -->"
@@ -210,6 +211,7 @@ def page_head(title: str, description: str, canonical: str, image: str, page_typ
     canonical_e = html.escape(canonical, quote=True)
     image_e = html.escape(image, quote=True)
     site_image = image_e or f"{ROOT}/logo.png"
+    social_image_alt = html.escape(title, quote=True)
     return f'''<!doctype html>
 <html lang="en-LK">
 <head>
@@ -227,11 +229,13 @@ def page_head(title: str, description: str, canonical: str, image: str, page_typ
 <meta property="og:url" content="{canonical_e}">
 <meta property="og:locale" content="en_LK">
 <meta property="og:image" content="{site_image}">
+<meta property="og:image:alt" content="{social_image_alt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title_e}">
 <meta name="twitter:description" content="{desc_e}">
 <meta name="twitter:image" content="{site_image}">
-<link rel="icon" href="/logo.png">
+<meta name="twitter:image:alt" content="{social_image_alt}">
+<link rel="icon" type="image/webp" href="/images/webp/logo.webp">
 <link rel="stylesheet" href="/style.css">
 <style>{PAGE_CSS}</style>
 </head>'''
@@ -300,21 +304,6 @@ def schema_availability(value: object) -> str | None:
     return "https://schema.org/" + values[normalized] if normalized in values else None
 
 
-def load_feed_availability() -> dict[str, str]:
-    if not FEED_PATH.exists():
-        return {}
-    with FEED_PATH.open("r", encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream, delimiter="\t")
-        if not reader.fieldnames or not {"id", "availability"}.issubset(reader.fieldnames):
-            return {}
-        return {
-            str(row.get("id", "")).strip(): status
-            for row in reader
-            if (status := schema_availability(row.get("availability")))
-            and str(row.get("id", "")).strip()
-        }
-
-
 def product_jsonld(product: dict, canonical: str, description: str, image: str, price: Decimal,
                    availability: str | None = None) -> dict:
     offer = {
@@ -373,7 +362,7 @@ def breadcrumb_jsonld(items: list[tuple[str, str]]) -> dict:
 
 
 def header_html() -> str:
-    return f'''<header class="site-head"><a class="site-brand" href="/" aria-label="Leopis Digital home"><img src="/logo.png" alt=""><span class="site-brand-copy"><strong>Leopis Digital</strong><small>Online shopping in Sri Lanka</small></span></a><a href="/">Browse all products in Sri Lanka</a></header>'''
+    return f'''<header class="site-head"><a class="site-brand" href="/" aria-label="Leopis Digital home"><img src="/images/webp/logo.webp" alt="" width="56" height="56"><span class="site-brand-copy"><strong>Leopis Digital</strong><small>Online shopping in Sri Lanka</small></span></a><a href="/">Browse all products in Sri Lanka</a></header>'''
 
 
 def share_button(url: str, title: str, text: str, label: str = "Share") -> str:
@@ -387,8 +376,7 @@ def share_button(url: str, title: str, text: str, label: str = "Share") -> str:
     return f'<button type="button" class="share-icon" {attrs} aria-label="{aria}" title="{aria}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7h14v-7"/></svg></button>'
 
 
-def product_page(product: dict, category_urls: dict[str, str],
-                 feed_availability_by_id: dict[str, str]) -> tuple[str, bool, str]:
+def product_page(product: dict, category_urls: dict[str, str]) -> tuple[str, bool, str]:
     name = one_line(product.get("name"))
     heading_name = truncate(name, 80)
     product_id = str(product.get("id", ""))
@@ -401,11 +389,7 @@ def product_page(product: dict, category_urls: dict[str, str],
     canonical = f"{ROOT}/products/{slug}.html"
     meta_desc = product_description(product, price)
     img = image_url(product)
-    availability = (
-        schema_availability(product.get("availability"))
-        or feed_availability_by_id.get(product_id)
-        or schema_availability("in_stock")
-    )
+    availability = schema_availability(product.get("availability"))
     indexable = is_indexable(product)
     robots = "index,follow,max-image-preview:large" if indexable else "noindex,follow"
     head = page_head(product_title(product), meta_desc, canonical, img, "product", robots)
@@ -479,7 +463,7 @@ def product_page(product: dict, category_urls: dict[str, str],
 </article>
 <section class="store-info"><h2>Ordering from Sri Lanka</h2><p>Leopis Digital offers island-wide delivery and cash on delivery. You may also request bank-transfer instructions through WhatsApp; this website does not take payment. Delivery for an order from one store is Rs. 450; multi-store carts use the discounted tiers shown on the <a href="/delivery.html">delivery page</a>. Returns and warranty terms are product-specific; see the <a href="/returns-warranty.html">returns and warranty policy</a>.</p><p>Confirm product availability, specifications and timing on WhatsApp. <a href="https://wa.me/94783366466">Chat with Leopis: +94 78 336 6466</a></p><p>Browse more: <a href="{html.escape(cat_url, quote=True)}">{html.escape(category)} in Sri Lanka</a> · <a href="/">All products</a></p></section>
 </main>
-<footer class="footer wrap">Leopis (Pvt) Ltd · Sri Lanka · <a href="/">Leopis Digital</a></footer>
+<footer class="footer wrap">Leopis (Pvt) Ltd · Sri Lanka · <a href="/">Leopis Digital</a> · <a href="/about.html">About</a> · <a href="/delivery.html">Delivery</a> · <a href="/returns-warranty.html">Returns &amp; warranty</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
 <script src="/share.js" defer></script>
 {schema_html}
 </body>
@@ -521,14 +505,17 @@ def category_page(category: str, products: list[dict], product_urls: dict[str, s
     indexable = len(products) >= 5 and "sexual" not in category.casefold()
     robots = "index,follow,max-image-preview:large" if indexable else "noindex,follow"
     head = page_head(title, desc, canonical, ROOT + "/logo.png", "website", robots)
-    schema = json_ld({
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": category,
-        "url": canonical,
-        "inLanguage": "en-LK",
-        "isPartOf": {"@type": "WebSite", "name": "Leopis Digital", "url": ROOT + "/"},
-    })
+    schema = "\n".join([
+        json_ld({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": category,
+            "url": canonical,
+            "inLanguage": "en-LK",
+            "isPartOf": {"@type": "WebSite", "name": "Leopis Digital", "url": ROOT + "/"},
+        }),
+        json_ld(breadcrumb_jsonld([("Home", ROOT + "/"), (category, canonical)])),
+    ])
     intro = seo.get("intro") or f"Browse {category} products in Sri Lanka. Review each listing for current product details and pricing."
     h1 = seo.get("h1") or f"{category} in Sri Lanka"
     questions = seo.get("questions", [])
@@ -548,7 +535,7 @@ def category_page(category: str, products: list[dict], product_urls: dict[str, s
 {''.join(sections)}
 {faq}
 </main>
-<footer class="footer wrap">Leopis (Pvt) Ltd · Sri Lanka · <a href="/">All products</a></footer>
+<footer class="footer wrap">Leopis (Pvt) Ltd · Sri Lanka · <a href="/">All products</a> · <a href="/about.html">About</a> · <a href="/delivery.html">Delivery</a> · <a href="/returns-warranty.html">Returns &amp; warranty</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
 <script src="/share.js" defer></script>
 {schema}
 </body>
@@ -595,19 +582,22 @@ def featured_products_page(products: list[dict], product_urls: dict[str, str]) -
             "url": url,
         })
 
-    schema = json_ld({
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": "Featured Products in Sri Lanka",
-        "url": canonical,
-        "inLanguage": "en-LK",
-        "isPartOf": {"@type": "WebSite", "name": "Leopis Digital", "url": ROOT + "/"},
-        "mainEntity": {
-            "@type": "ItemList",
-            "numberOfItems": len(products),
-            "itemListElement": item_list,
-        },
-    })
+    schema = "\n".join([
+        json_ld({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "Featured Products in Sri Lanka",
+            "url": canonical,
+            "inLanguage": "en-LK",
+            "isPartOf": {"@type": "WebSite", "name": "Leopis Digital", "url": ROOT + "/"},
+            "mainEntity": {
+                "@type": "ItemList",
+                "numberOfItems": len(products),
+                "itemListElement": item_list,
+            },
+        }),
+        json_ld(breadcrumb_jsonld([("Home", ROOT + "/"), ("Featured products", canonical)])),
+    ])
     crumbs = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <span>Featured products</span></nav>'
     body = f'''{head}
 <body>
@@ -619,7 +609,7 @@ def featured_products_page(products: list[dict], product_urls: dict[str, str]) -
 <section class="product-grid" aria-label="50 featured products">{''.join(cards)}</section>
 <section class="store-info"><h2>Ordering from Leopis Digital</h2><p>Open any product to check its details and order options. Cash on delivery is available in Sri Lanka. <a href="/delivery.html">See delivery charges</a> · <a href="/returns-warranty.html">Returns and warranty</a> · <a href="/">Browse all products</a>.</p></section>
 </main>
-<footer class="footer wrap">Leopis (Pvt) Ltd · Sri Lanka · <a href="/">Leopis Digital</a></footer>
+<footer class="footer wrap">Leopis (Pvt) Ltd · Sri Lanka · <a href="/">Leopis Digital</a> · <a href="/about.html">About</a> · <a href="/delivery.html">Delivery</a> · <a href="/returns-warranty.html">Returns &amp; warranty</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
 <script src="/share.js" defer></script>
 {schema}
 </body>
@@ -667,6 +657,12 @@ def write_sitemap(urls: list[str]) -> None:
     except AttributeError:
         pass
     SITEMAP_PATH.write_bytes(ET.tostring(urlset, encoding="utf-8", xml_declaration=True) + b"\n")
+    ROBOTS_PATH.write_text(
+        "User-agent: OAI-SearchBot\nAllow: /\n\n"
+        "User-agent: *\nAllow: /\n"
+        f"Sitemap: {ROOT}/sitemap.xml\n",
+        encoding="utf-8",
+    )
 
 
 def main() -> None:
@@ -716,12 +712,11 @@ def main() -> None:
     ]
     if missing_policy_pages:
         raise RuntimeError("Missing policy pages required for sitemap: " + ", ".join(missing_policy_pages))
-    feed_availability_by_id = load_feed_availability()
     expected_product_names: set[str] = set()
     indexable_urls: list[str] = []
     indexable_count = 0
     for product in products:
-        html_page, indexable, canonical = product_page(product, category_urls, feed_availability_by_id)
+        html_page, indexable, canonical = product_page(product, category_urls)
         filename = product_slug(product) + ".html"
         expected_product_names.add(filename)
         (PRODUCTS_DIR / filename).write_text(html_page, encoding="utf-8")

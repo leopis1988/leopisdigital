@@ -18,8 +18,9 @@ Customers browse products, add to cart, and send the order through **WhatsApp** 
 | `meta_campaign_ids.json` and `featured-products.html` | Fixed 50-product campaign selection and its generated landing page; page prices are read from the current catalog |
 | `import_sheet_products.py` | Imports valid `Ready` rows from the Google Sheet |
 | `web-product-replacements.xlsx` | Editable Excel control workbook for prices, product photos/details, and stock actions |
-| `about.html`, `delivery.html`, `returns-warranty.html`, `contact.html` | Sri Lanka store, delivery, returns/warranty, and support information pages |
+| `about.html`, `delivery.html`, `returns-warranty.html`, `contact.html`, `privacy.html`, `terms.html` | Store, delivery, returns/warranty, contact, privacy and website-ordering information pages |
 | `.github/workflows/import-sheet-products.yml` | Checks the Sheet every 15 minutes, updates SEO pages/sitemap and publishes catalog changes |
+| `info-pages.css` | Shared responsive styling for the customer-information pages |
 | `CNAME` | Custom domain (leopisdigital.com) |
 
 > The site loads `products_final.json`. A file named `products.json` is **not** used.
@@ -50,7 +51,7 @@ Use the product code and name to identify a row. To change a photo, paste an ind
 
 To hide an out-of-stock or unwanted product, choose **Out of stock - remove** in `Action`. It is removed from the live catalog and recorded in `removed_product_ids.json`, so scheduled Sheet imports and product rebuilds will not add it back while the action remains selected. To bring it back, use the exact product ID and choose **Restock**; the source Sheet row must still be marked `Ready` for the product to be reimported. Blank/Keep makes no stock change.
 
-Optional Sheet columns are supported for `availability`/`stock`, `brand`, `GTIN`/`barcode`/`EAN`/`UPC`, and `MPN`/manufacturer part number. Use only verified product data. Active catalog listings default to in-stock when no explicit status exists; mark a product `out_of_stock` (or remove/unpublish it) promptly if it cannot be ordered. The current public Sheet has no manufacturer-brand or barcode columns, so those identifiers are intentionally omitted rather than guessed.
+Optional Sheet columns are supported for `availability`/`stock`, `brand`, `GTIN`/`barcode`/`EAN`/`UPC`, and `MPN`/manufacturer part number. Use only verified product data. Product pages include structured availability only when a recognized status is explicitly present in `products_final.json`; an active catalog listing is not proof of stock, so shoppers are asked to confirm before ordering. The current public Sheet has no manufacturer-brand or barcode columns, so those identifiers are intentionally omitted rather than guessed.
 
 ## Product sharing
 
@@ -58,11 +59,13 @@ Every product card and product detail view has a **Share product** button. On An
 
 ## Search pages and sitemap
 
-Run `python generate_seo_pages.py` after changing `products_final.json`. It normalizes product categories/subcategories, creates one static page per catalog item, one page per category, crawlable homepage category links, grouped subcategory listings, factual category FAQs, and a sitemap containing only indexable product/category pages plus the store information pages. Product offers retain feed-backed availability, shipping-policy and return-policy references. Pages with missing or placeholder descriptions and product pages with unreviewed sensitive health/sexual claims are marked `noindex`; categories with fewer than five items and the sexual-wellness category are not added to the sitemap. The 15-minute Sheet publishing workflow runs this generator automatically before committing changes. `category_seo.json` stores qualitative Sri Lanka keyword themes; it contains no verified search-volume or ranking data.
+Run `python generate_seo_pages.py` after changing `products_final.json`. It normalizes product categories/subcategories, creates one static page per catalog item, one page per category, crawlable homepage category links, grouped subcategory listings, factual category FAQs, and a sitemap containing only indexable product/category pages plus the six public store-information pages (About, Delivery, Returns & Warranty, Contact, Privacy and Terms). Product offers use catalog prices in LKR and include availability only when a recognized status is explicitly present in the catalog; they retain the existing shipping-policy and return-policy references. Pages with missing or placeholder descriptions and product pages with unreviewed sensitive health/sexual claims are marked `noindex`; categories with fewer than five items and the sexual-wellness category are not added to the sitemap. The 15-minute Sheet publishing workflow runs this generator automatically before committing changes. `category_seo.json` stores qualitative Sri Lanka keyword themes; it contains no verified search-volume or ranking data.
 
 The same generator creates `/featured-products.html` from the 50 unique product IDs in `meta_campaign_ids.json`. It uses each product’s current `products_final.json` price without exposing supplier base costs or changing catalog prices. Edit the ID list to rotate campaign picks; the generator verifies that all 50 IDs exist and have indexable product pages. The current selection is a curated advertising shortlist, not a verified best-seller ranking because sales/order analytics are not stored in this repository.
 
 ## Merchant references and delivery charges
+
+`google-merchant-feed.tsv` is an existing public file, but it is **not currently a verified Merchant Center integration** and the page generator does not use it for stock status. A comparison with the authoritative catalog found stale IDs and price mismatches, and a sample product link returned 404. The file is preserved unchanged; an authorized account owner should validate current prices, stock, product condition/brand attributes, and working product-page links before relying on any scheduled fetch. No Merchant Center account settings or feed submissions have been changed or verified.
 
 Every product displays its Store 1–5 reference. The `merchants` column accepts an explicit value such as `merchant 4`; products not matching Merchant 1–4 rules are assigned to Merchant 5. Delivery is calculated by the number of different stores in the cart: 1 store = Rs. 450 (payable Rs. 450); 2 stores = Rs. 900 less Rs. 100 (payable Rs. 800); 3 stores = Rs. 1,350 less Rs. 300 (payable Rs. 1,050); 4 stores = Rs. 1,800 less Rs. 450 (payable Rs. 1,350); 5 stores = Rs. 2,250 less Rs. 800 (payable Rs. 1,450).
 
@@ -70,7 +73,7 @@ The importer recognizes these groups: six-digit product codes in the `100xxx` se
 
 ## Category organization and product search
 
-The storefront exposes 25 catalog categories and generated subcategories. Legacy Sheet labels such as `Electrical supplies`, `Hardware /`, and `Personal Care / Beauty Gadgets` are mapped to an existing department during import. The taxonomy adds a subcategory to every listing and corrects only obvious cross-category errors; ambiguous products remain in an explicit “Other [category]” group rather than receiving a guessed subtype. Search indexes names, product codes, categories and subcategories, ranks close matches first, filters out weak description-only coincidences and supports common synonyms. Shoppers can combine category, subcategory, Shop 1–5, warranty-status and price/date filters.
+The current catalog generates 35 category landing pages and grouped subcategories; `category_seo.json` contains curated copy for 25 categories. Legacy Sheet labels such as `Electrical supplies`, `Hardware /`, and `Personal Care / Beauty Gadgets` are mapped to an existing department during import. The taxonomy adds a subcategory to every listing and corrects only obvious cross-category errors; ambiguous products remain in an explicit “Other [category]” group rather than receiving a guessed subtype. Search indexes names, product codes, categories and subcategories, ranks close matches first, filters out weak description-only coincidences and supports common synonyms. Shoppers can combine category, subcategory, Shop 1–5, warranty-status and price/date filters.
 
 ### Product format
 
@@ -135,5 +138,5 @@ const FLASH = { end: new Date("2026-11-11T23:59:59+05:30"), factor: 0.5 };
 ## Notes
 
 - Products with wrong or missing supplier rates are kept off the site until the correct rate is confirmed.
-- Product photos load directly from the image links in `products_final.json`.
+- Product photos load from the image links in `products_final.json`. WebP derivatives were added for 61 locally referenced product photos and the logo, while originals remain preserved. These derivatives serve the static SEO pages and JSON fallback; when Supabase provides a product image URL, that external image source remains unchanged.
 - 
