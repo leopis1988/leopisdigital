@@ -1,0 +1,9 @@
+{
+  "routes": [
+    { "path": "/", "title": "Leopis Sri Lanka Marketplace" },
+    { "path": "/Srilankamarketplace", "title": "Leopis Sri Lanka Marketplace" },
+    { "path": "/Srilankamarketplace/", "title": "Leopis Sri Lanka Marketplace" },
+    { "path": "/srilankamarketplace", "title": "Leopis Sri Lanka Marketplace" },
+    { "path": "/srilankamarketplace/", "title": "Leopis Sri Lanka Marketplace" }
+  ]
+}
