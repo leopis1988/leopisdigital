@@ -335,12 +335,14 @@ function openDetail(p) {
   const head = el("div", "dhead"), close = el("button", "", "✕");
   close.setAttribute("aria-label", "Close"); close.onclick = () => d.close();
   head.append(el("h2", "", pname(p)), shareIconButton(t("share"), () => shareProduct(p)), close);
-  const body = el("div", "pd"), im = el("div", "pd-img"); im.append(imgEl(p));
+  const body = el("div", "pd"), im = el("div", "pd-img"), mainPhoto = imgEl(p); im.append(mainPhoto);
+  const shots = el("div", "pd-shots"); shots.style.cssText = "display:flex;gap:8px;overflow:auto;margin:10px 0";
+  [...new Set([p.image, ...(p.images || [])].filter(Boolean))].slice(1).forEach((src, i) => { const b = el("button", ""); b.type = "button"; b.setAttribute("aria-label", "Show product photo " + (i + 2)); b.style.cssText = "border:1px solid #ddd;border-radius:8px;padding:2px;background:white;flex:0 0 64px;height:64px"; const thumb = new Image(); thumb.src = src; thumb.alt = "Product photo " + (i + 2); thumb.style.cssText = "width:100%;height:100%;object-fit:contain"; thumb.onerror = () => b.remove(); b.append(thumb); b.onclick = () => { mainPhoto.src = src; }; shots.append(b); });
   const add = el("button", "add", t("add")); add.onclick = () => { addToCart(p.id); d.close(); };
   const share = shareIconButton(t("share"), () => shareProduct(p));
   const wa = el("a", "wa-big", "💬 " + t("wa")); wa.href = waUrl(askMsg(p)); wa.target = "_blank"; wa.rel = "noopener";
   const gl = el("a", "wa-link", "🔍 " + (lang === "ta" ? "Google படங்கள் (உறுதி செய்யப்படாதவை)" : lang === "si" ? "Google images (not verified)" : "Google Images (not verified)")); gl.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(p.name); gl.target = "_blank"; gl.rel = "noopener";
-  body.append(im, el("small", "merchant-ref", t("merchant") + " " + merchantNo(p)), el("small", "", t("code") + ": " + p.id + " · " + p.category), priceEl(p, "pd-price"),
+  body.append(im, shots, el("small", "merchant-ref", t("merchant") + " " + merchantNo(p)), el("small", "", t("code") + ": " + p.id + " · " + p.category), priceEl(p, "pd-price"),
     ...(p.warranty ? [el("div", "wty", "🛡️ " + p.warranty)] : []),
     el("p", "pd-desc", p.description || ""), add, share, wa, gl, el("p", "note", t("sample")), el("p", "note", t("cod")));
   d.append(head, body); d.showModal();
@@ -592,7 +594,7 @@ async function loadProducts() {
     if (!rows.length) throw new Error("Supabase empty");
     window.__src = "Supabase OK - " + rows.length + " products";
     return rows.map(x => {
-      const p = {id: x.code || String(x.id), name: x.name, category: x.category, price: Number(x.price), image: versionPhoto(fixImg(x.image || (x.images && x.images[0]) || ""), x.updated_at || x.created_at), updatedAt: x.updated_at || x.created_at,
+      const p = {id: x.code || String(x.id), name: x.name, category: x.category, price: Number(x.price), image: versionPhoto(fixImg(x.image || (x.images && x.images[0]) || ""), x.updated_at || x.created_at), images: Array.isArray(x.images) ? [...new Set(x.images.map(u => versionPhoto(fixImg(u), x.updated_at || x.created_at)).filter(Boolean))] : [], updatedAt: x.updated_at || x.created_at,
         description: x.description, subcategory: x.subcategory, warranty: x.warranty, badge: x.badge,
         merchant: x.merchant == null ? null : String(x.merchant), addedAt: x.added_at,
         oldPrice: x.market_price == null ? null : Number(x.market_price), discount: x.market_price == null ? null : Number(x.discount_percent),
