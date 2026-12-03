@@ -65,6 +65,7 @@ let all=[],byId={},view=[],shown=0,cat="",cart={};
 try{cart=JSON.parse(localStorage.getItem("leopis_cart")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("leopis_cart",JSON.stringify(cart))}catch(e){}};
 const fixImg=u=>{u=(u||"").trim();const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)([\w-]{20,})/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1000":u};
+const versionPhoto=(u,v)=>{u=fixImg(u);if(!u||!v)return u;try{const x=new URL(u,location.href);x.searchParams.set("photo_v",String(Date.parse(v)||v));return x.href}catch{return u}};
 const mNo=p=>{const n=+String(p.merchant||"").replace(/\D/g,"")[0];return n>=1&&n<=10?n:5};
 function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.querySelectorAll("[data-ip]").forEach(e=>e.placeholder=t(e.dataset.ip));
  document.querySelectorAll("[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));$("#send").textContent="💬 "+t("order");$("#more").textContent="▼ "+(lang==="en"?"Show more":lang==="si"?"තවත් පෙන්වන්න":"மேலும் காட்டு");
@@ -72,19 +73,19 @@ function applyLang(){document.documentElement.lang=lang;document.querySelectorAl
 
 async function load(){
  try{const rows=[];for(let f=0;;f+=1000){
-  const r=await fetch(CFG.url+"/rest/v1/products?select=*&active=eq.true&order=sort_order.asc,id.asc",{headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,Range:f+"-"+(f+999)}});
+  const r=await fetch(CFG.url+"/rest/v1/products?select=*&active=eq.true&order=sort_order.asc,id.asc",{headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,Range:f+"-"+(f+999)},cache:"no-store"});
   if(!r.ok)throw 0;const part=await r.json();rows.push(...part);if(part.length<1000)break}
   if(!rows.length)throw 0;
   return rows.map(x=>({id:x.code||String(x.id),name:x.name,ns:x.name_si,nt:x.name_ta,desc:x.description,ds:x.description_si,dt:x.description_ta,w:x.warranty,category:x.category||"Other",price:+x.price,old:x.market_price?+x.market_price:0,
-   image:fixImg(x.image||(x.images&&x.images[0])||""),merchant:x.merchant,sub:x.subcategory||"",pin:!!x.pinned,po:x.pin_order||0,hot:!!x.trending,fresh:!!x.new_arrival}));
- }catch(e){const d=await (await fetch("products_final.json")).json();
-  return d.map(p=>({id:p.id,name:p.name,desc:p.description,w:p.warranty,category:p.category||"Other",price:+p.price,old:p.oldPrice||0,image:p.image||"",merchant:p.merchant,sub:p.subcategory||"",pin:0,po:0,hot:0,fresh:0}))}
+   image:versionPhoto(x.image||(x.images&&x.images[0])||"",x.updated_at||x.created_at),updatedAt:x.updated_at||x.created_at,merchant:x.merchant,sub:x.subcategory||"",pin:!!x.pinned,po:x.pin_order||0,hot:!!x.trending,fresh:!!x.new_arrival}));
+ }catch(e){const r=await fetch("products_final.json?v="+Date.now(),{cache:"no-store"});const d=await r.json();
+  return d.map(p=>({id:p.id,name:p.name,desc:p.description,w:p.warranty,category:p.category||"Other",price:+p.price,old:p.oldPrice||0,image:versionPhoto(p.image||"",p.updatedAt||p.updated_at),updatedAt:p.updatedAt||p.updated_at,merchant:p.merchant,sub:p.subcategory||"",pin:0,po:0,hot:0,fresh:0}))}
 }
 async function loadCats(){try{const r=await fetch(CFG.url+"/rest/v1/categories?select=name&active=eq.true&order=sort_order.asc,name.asc",{headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key}});if(!r.ok)throw 0;const j=await r.json();return j.length?j.map(c=>c.name):null}catch(e){return null}}
 
 function card(p){const c=document.createElement("div");c.className="card";const off=p.old>p.price?Math.round((1-p.price/p.old)*100):0;
  c.innerHTML=`${off?`<span class="tag">-${off}%</span>`:""}<img loading="lazy" alt=""><div class="b"><div class="n"></div><div class="pr">${money(p.price)}${off?`<span class="old">${money(p.old)}</span>`:""}</div><button class="add">${H(t("add"))}</button></div>`;
- const i=c.querySelector("img");i.src=p.image;c.querySelector(".n").textContent=nm(p);
+ const i=c.querySelector("img");i.src=p.image;i.onerror=()=>{i.onerror=null;i.src="logo.png"};c.querySelector(".n").textContent=nm(p);
  i.onclick=c.querySelector(".n").onclick=()=>detail(p);
  const b=c.querySelector(".add");b.onclick=()=>{cart[p.id]=(cart[p.id]||0)+1;save();bar();b.textContent="✓";b.classList.add("ok");setTimeout(()=>{b.textContent=t("add");b.classList.remove("ok")},900);navigator.vibrate&&navigator.vibrate(20)};return c}
 function detail(p){$("#dimg").src=p.image;$("#dn").textContent=nm(p);const off=p.old>p.price;$("#dp").innerHTML=money(p.price)+(off?`<span class="old">${money(p.old)}</span>`:"");
@@ -130,5 +131,5 @@ $("#inst").onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=nu
 addEventListener("appinstalled",()=>{$("#inst").hidden=true});
 if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone){$("#inst").hidden=false;$("#inst").onclick=()=>alert("iPhone: tap Share, then 'Add to Home Screen'.")}
 applyLang();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 </script></body></html>

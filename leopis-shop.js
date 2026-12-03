@@ -339,7 +339,7 @@ function openDetail(p) {
   const add = el("button", "add", t("add")); add.onclick = () => { addToCart(p.id); d.close(); };
   const share = shareIconButton(t("share"), () => shareProduct(p));
   const wa = el("a", "wa-big", "💬 " + t("wa")); wa.href = waUrl(askMsg(p)); wa.target = "_blank"; wa.rel = "noopener";
-  const gl = el("a", "wa-link", "🔍 " + t("gl")); gl.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(p.name); gl.target = "_blank"; gl.rel = "noopener";
+  const gl = el("a", "wa-link", "🔍 " + (lang === "ta" ? "Google படங்கள் (உறுதி செய்யப்படாதவை)" : lang === "si" ? "Google images (not verified)" : "Google Images (not verified)")); gl.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(p.name); gl.target = "_blank"; gl.rel = "noopener";
   body.append(im, el("small", "merchant-ref", t("merchant") + " " + merchantNo(p)), el("small", "", t("code") + ": " + p.id + " · " + p.category), priceEl(p, "pd-price"),
     ...(p.warranty ? [el("div", "wty", "🛡️ " + p.warranty)] : []),
     el("p", "pd-desc", p.description || ""), add, share, wa, gl, el("p", "note", t("sample")), el("p", "note", t("cod")));
@@ -576,12 +576,13 @@ const SUPABASE_URL = "https://efnpwdugjmjzqdkgdawa.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVmbnB3ZHVnam1qenFka2dkYXdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MDMzODQsImV4cCI6MjExMTA3OTM4NH0.5eA1PMXmaiFh5ZxfxAxI16bcPfn2-I1yaw5EUQyJjAI";
 // Loads products from Supabase (what the admin panel edits). Falls back to products_final.json if Supabase is empty or unreachable.
 const fixImg=u=>{u=(u||"").trim();const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)([\w-]{20,})/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1000":u};
+const versionPhoto=(u,v)=>{if(!u||!v)return u;try{const x=new URL(u,location.href);x.searchParams.set("photo_v",String(Date.parse(v)||v));return x.href}catch{return u}};
 async function loadProducts() {
   try {
     const rows = [];
     for (let from = 0; from < 20000; from += 1000) {
       const r = await fetch(SUPABASE_URL + "/rest/v1/products?select=id,code,name,name_si,name_ta,description,description_si,description_ta,category,subcategory,merchant,price,market_price,discount_percent,warranty,image,images,featured,active,sort_order,created_at,updated_at,badge,added_at,pinned,pin_order,trending,new_arrival&active=eq.true&order=sort_order.asc,id.asc&limit=1000&offset=" + from, {
-        headers: {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY}
+        headers: {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY}, cache: "no-store"
       });
       if (!r.ok) throw new Error("Supabase " + r.status);
       const part = await r.json();
@@ -591,7 +592,7 @@ async function loadProducts() {
     if (!rows.length) throw new Error("Supabase empty");
     window.__src = "Supabase OK - " + rows.length + " products";
     return rows.map(x => {
-      const p = {id: x.code || String(x.id), name: x.name, category: x.category, price: Number(x.price), image: fixImg(x.image || (x.images && x.images[0]) || ""),
+      const p = {id: x.code || String(x.id), name: x.name, category: x.category, price: Number(x.price), image: versionPhoto(fixImg(x.image || (x.images && x.images[0]) || ""), x.updated_at || x.created_at), updatedAt: x.updated_at || x.created_at,
         description: x.description, subcategory: x.subcategory, warranty: x.warranty, badge: x.badge,
         merchant: x.merchant == null ? null : String(x.merchant), addedAt: x.added_at,
         oldPrice: x.market_price == null ? null : Number(x.market_price), discount: x.market_price == null ? null : Number(x.discount_percent),
@@ -603,7 +604,7 @@ async function loadProducts() {
   } catch (e) {
     console.warn("Using products_final.json:", e.message);
     window.__src = "OLD JSON (Supabase failed: " + e.message + ")";
-    return fetch("products_final.json").then(r => r.json());
+    return fetch("products_final.json?v=" + Date.now(), {cache: "no-store"}).then(r => r.json());
   }
 }
 
