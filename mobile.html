@@ -76,8 +76,9 @@ async function load(){
   const r=await fetch(CFG.url+"/rest/v1/products?select=*&active=eq.true&order=sort_order.asc,id.asc",{headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,Range:f+"-"+(f+999)},cache:"no-store"});
   if(!r.ok)throw 0;const part=await r.json();rows.push(...part);if(part.length<1000)break}
   if(!rows.length)throw 0;
-  return rows.map(x=>({id:x.code||String(x.id),name:x.name,ns:x.name_si,nt:x.name_ta,desc:x.description,ds:x.description_si,dt:x.description_ta,w:x.warranty,category:x.category||"Other",price:+x.price,old:x.market_price?+x.market_price:0,
-   image:versionPhoto(x.image||(x.images&&x.images[0])||"",x.updated_at||x.created_at),images:(Array.isArray(x.images)?x.images:[]).map(u=>versionPhoto(u,x.updated_at||x.created_at)).filter(Boolean),updatedAt:x.updated_at||x.created_at,merchant:x.merchant,sub:x.subcategory||"",pin:!!x.pinned,po:x.pin_order||0,hot:!!x.trending,fresh:!!x.new_arrival}));
+  const newestIds=new Set(rows.slice().sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,12).map(x=>String(x.code||x.id)));
+  return rows.map(x=>({id:x.code||String(x.id),dbId:Number(x.id)||0,name:x.name,ns:x.name_si,nt:x.name_ta,desc:x.description,ds:x.description_si,dt:x.description_ta,w:x.warranty,category:x.category||"Other",price:+x.price,old:x.market_price?+x.market_price:0,
+   image:versionPhoto(x.image||(x.images&&x.images[0])||"",x.updated_at||x.created_at),images:(Array.isArray(x.images)?x.images:[]).map(u=>versionPhoto(u,x.updated_at||x.created_at)).filter(Boolean),updatedAt:x.updated_at||x.created_at,addedAt:x.added_at||x.updated_at||x.created_at,createdAt:x.created_at,merchant:x.merchant,sub:x.subcategory||"",pin:!!x.pinned,po:x.pin_order||0,hot:!!x.trending,fresh:!!x.new_arrival||newestIds.has(String(x.code||x.id))}));
  }catch(e){const r=await fetch("products_final.json?v="+Date.now(),{cache:"no-store"});const d=await r.json();
   return d.map(p=>({id:p.id,name:p.name,desc:p.description,w:p.warranty,category:p.category||"Other",price:+p.price,old:p.oldPrice||0,image:versionPhoto(p.image||"",p.updatedAt||p.updated_at),images:Array.isArray(p.images)?p.images.map(u=>versionPhoto(u,p.updatedAt||p.updated_at)).filter(Boolean):[],updatedAt:p.updatedAt||p.updated_at,merchant:p.merchant,sub:p.subcategory||"",pin:0,po:0,hot:0,fresh:0}))}
 }
@@ -120,8 +121,8 @@ $("#send").onclick=()=>{const name=$("#cName").value.trim(),phone=$("#cPhone").v
 $("#shr").onclick=()=>share("Leopis Shop","🛍️ Leopis Shop - order easily from your phone",base());
 $("#more").onclick=more;let tm;$("#q").oninput=()=>{clearTimeout(tm);tm=setTimeout(filter,200)};
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("leopis_lang",lang)}catch(e){}applyLang();filter();bar()});
-const rank=p=>p.pin?0:p.fresh?1:p.hot?2:3;
-Promise.all([load(),loadCats()]).then(([d,cn])=>{d=d.map((p,i)=>[p,i]).sort((a,b)=>rank(a[0])-rank(b[0])||(rank(a[0])===0?a[0].po-b[0].po:0)||a[1]-b[1]).map(x=>x[0]);all=d;d.forEach(p=>byId[p.id]=p);
+ const rank=p=>p.pin?0:p.fresh?1:p.hot?2:3;
+Promise.all([load(),loadCats()]).then(([d,cn])=>{d=d.map((p,i)=>[p,i]).sort((a,b)=>rank(a[0])-rank(b[0])||(rank(a[0])===0?a[0].po-b[0].po:rank(a[0])===1?(Date.parse(b[0].addedAt||b[0].createdAt||"")-Date.parse(a[0].addedAt||a[0].createdAt||""))||b[0].dbId-a[0].dbId:0)||a[1]-b[1]).map(x=>x[0]);all=d;d.forEach(p=>byId[p.id]=p);
  const cats=cn||[...new Set(d.map(p=>p.category))].sort();
  ["",...cats].forEach(c=>{const b=document.createElement("button");b.textContent=c||t("all");if(!c)b.className="on";
   b.onclick=()=>{cat=c;document.querySelectorAll("#cats button").forEach(x=>x.classList.toggle("on",x===b));filter();scrollTo(0,0)};$("#cats").append(b)});

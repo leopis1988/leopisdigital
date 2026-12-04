@@ -89,7 +89,7 @@ async function exportCsv(){toast("Preparing CSV…");let all=[];for(let f=0;;f+=
  const k=Object.keys(all[0]||{});const esc=v=>`"${String(Array.isArray(v)?v.join("|"):v??"").replace(/"/g,'""')}"`;
  const b=new Blob(["\ufeff"+[k.join(","),...all.map(r=>k.map(c=>esc(r[c])).join(","))].join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="products.csv";a.click()}
 
-function edit(p){const n=!p;p=p||{active:true,price:0,discount_percent:0,images:[],sort_order:0,pin_order:0};
+function edit(p){const n=!p;p=p||{active:true,price:0,discount_percent:0,images:[],sort_order:0,pin_order:0,new_arrival:true};if(!n)p.new_arrival=true;
  const f=(k,l,t="text",w)=>`<label class="${w?"w":""}">${l}<input name="${k}" type="${t}" value="${H(p[k]??"")}"${t==="number"?' step="any"':""}></label>`;
  const ck=(k,l)=>`<label class="c"><input type="checkbox" name="${k}"${p[k]?" checked":""}>${l}</label>`;
  $("#pf").innerHTML=`<h3 style="margin-top:0">${n?"Add product":"Edit product"}</h3><div class="g">
@@ -113,6 +113,7 @@ function edit(p){const n=!p;p=p||{active:true,price:0,discount_percent:0,images:
   if(!o.name)return toast("Name is required",1);
   if(o.market_price&&o.market_price>o.price&&!num(g("discount_percent")))o.discount_percent=Math.round((1-o.price/o.market_price)*100);
   if(!o.market_price)o.discount_percent=0;
+  o.added_at=new Date().toISOString();
   const r=await run(n?SB.from("products").insert(o):SB.from("products").update(o).eq("id",p.id),"Saved");if(r){$("#modal").classList.remove("open");load();stats()}}}
 
 /* ---------- CATEGORIES ---------- */

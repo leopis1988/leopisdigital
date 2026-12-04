@@ -581,7 +581,8 @@ async function loadProducts() {
     const rows = [];
     for (let from = 0; from < 20000; from += 1000) {
       const r = await fetch(SUPABASE_URL + "/rest/v1/products?select=*&active=eq.true&order=sort_order.asc,id.asc&limit=1000&offset=" + from, {
-        headers: {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY}
+        headers: {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY},
+        cache: "no-store"
       });
       if (!r.ok) throw new Error("Supabase " + r.status);
       const part = await r.json();
@@ -590,13 +591,14 @@ async function loadProducts() {
     }
     if (!rows.length) throw new Error("Supabase empty");
     window.__src = "Supabase OK - " + rows.length + " products";
+    const newestIds = new Set(rows.slice().sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 12).map(x => String(x.code || x.id)));
     return rows.map(x => {
-      const p = {id: x.code || String(x.id), name: x.name, category: x.category, price: Number(x.price), image: fixImg(x.image || (x.images && x.images[0]) || ""),
+      const p = {id: x.code || String(x.id), dbId: Number(x.id) || 0, name: x.name, category: x.category, price: Number(x.price), image: fixImg(x.image || (x.images && x.images[0]) || ""),
         description: x.description, subcategory: x.subcategory, warranty: x.warranty, badge: x.badge,
-        merchant: x.merchant == null ? null : String(x.merchant), addedAt: x.added_at,
+        merchant: x.merchant == null ? null : String(x.merchant), addedAt: x.added_at || x.updated_at || x.created_at, createdAt: x.created_at,
         oldPrice: x.market_price == null ? null : Number(x.market_price), discount: x.market_price == null ? null : Number(x.discount_percent),
         base: x.cost == null ? null : Number(x.cost),
-        pinned: x.pinned ? true : null, pinOrder: x.pin_order || 0, trending: x.trending ? true : null, newArrival: x.new_arrival ? true : null};
+        pinned: x.pinned ? true : null, pinOrder: x.pin_order || 0, trending: x.trending ? true : null, newArrival: (x.new_arrival || newestIds.has(String(x.code || x.id))) ? true : null};
       Object.keys(p).forEach(k => (p[k] === null || p[k] === undefined) && delete p[k]);
       return p;
     });
