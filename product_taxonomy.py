@@ -12,6 +12,19 @@ CATEGORY_OVERRIDES = [
 ]
 
 CATEGORY_ALIASES = {
+    "watch": "Audio & Smartwatches",
+    "light": "Lighting & Solar",
+    "lights": "Lighting & Solar",
+    "baby": "Kids & Toys",
+    "doll": "Kids & Toys",
+    "cableholder": "Phone Accessories",
+    "fan": "Lighting & Solar",
+    "holder": "Phone Accessories",
+    "mosquito": "Home & Storage",
+    "electricaltoolskitchen": "Home Appliances",
+    "electricalitemskitchen": "Home Appliances",
+    "electricaltools": "Tools & Hardware",
+    "hardwaretool": "Tools & Hardware",
     "audiospeakers": "Audio & Smartwatches",
     "audiosmartwatch": "Audio & Smartwatches",
     "babyneed": "Kids & Toys",
@@ -37,12 +50,14 @@ CATEGORY_ALIASES = {
 
 RULES = {
     "Audio & Smartwatches": [
+        ("Digital & Wristwatches", r"digital\s*wrist\s*watch|wrist\s*watch|digital\s*watch"),
         ("Earbuds & Earphones", r"earbud|earphone|headphone|headset|neckband"),
         ("Microphones", r"microphone|\bmic\b|karaoke mic"),
         ("Smartwatches", r"smart\s*watch|watch\b|fitness band"),
         ("Speakers", r"speaker|soundbar"),
     ],
     "Bags & Accessories": [
+        ("Wristlet Bags & Pouches", r"wristlet.*pouch|pouch.*wristlet"),
         ("Watches & Watch Cases", r"watch|wristwatch|timepiece"),
         ("Backpacks & Bags", r"backpack|\bbag\b|handbag|purse|wallet|tote"),
         ("Jewellery Storage", r"jewel(?:l)?ery\s*(?:box|organizer|organiser)|jewelry"),
@@ -71,6 +86,7 @@ RULES = {
         ("Charging Cables", r"cable|\bcord\b|wire|usb"),
     ],
     "Cleaning": [
+        ("Garbage Bags & Bin Liners", r"garbage\s*bags?|trash\s*bags?|rubbish\s*bags?|bin\s*liners?"),
         ("Cleaning Tools", r"duster|broom|mop|brush|sponge|cloth|wiper|scrub|squeegee"),
         ("Spray & Washing Tools", r"spray gun|water gun|pressure washer|water spray|wash gun"),
         ("Toilet & Bathroom Cleaning", r"toilet|bathroom|bowl cleaner|cleaning powder|cleaning tablet"),
@@ -100,6 +116,7 @@ RULES = {
         ("Kids' Eyewear", r"kid|child|baby"),
     ],
     "Fashion & Travel": [
+        ("Travel & Toiletry Cases", r"travel.*(?:tooth\s*brush|toothbrush)|(?:tooth\s*brush|toothbrush).*case"),
         ("Travel Accessories", r"travel|luggage|suitcase|neck pillow|organizer|organiser|bottle set"),
         ("Fashion & Shaping Wear", r"vest|shaper|trainer|belt|dress|shirt|clothing"),
         ("Rainwear & Umbrellas", r"raincoat|rain coat|umbrella|poncho"),
@@ -114,6 +131,7 @@ RULES = {
         ("Groceries & Pantry", r"grocery|food|snack|oil|spice|herbal"),
     ],
     "Health & Beauty": [
+        ("Growth & Support Products", r"height\s*growth\s*patch|growth\s*patch"),
         ("Scales & Measuring", r"\bscale\b|weight scale|\d+\s*kg scale"),
         ("Support & Shaping Wear", r"posture|knee support|back support|body shaper|waist trainer|support belt"),
         ("Beauty & Massage Rollers", r"roller|massage roller|metal roller"),
@@ -128,6 +146,8 @@ RULES = {
         ("Personal Care", r"care|health|personal"),
     ],
     "Home & Storage": [
+        ("Waste Bag Holders & Hooks", r"(?:garbage|trash|rubbish)\s*bag.*(?:holder|hook|rack|dispenser)|(?:holder|hook|rack|dispenser).*\b(?:garbage|trash|rubbish)\s*bag"),
+        ("Home Safety & Pest Control", r"mosquito\s*(?:coil|holder|repellent)|pest control|insect control|insect repellent"),
         ("Wardrobes & Cabinets", r"wardrobe|cupboard|cabinet|closet"),
         ("Shoe Racks & Organizers", r"shoe rack|shoe storage|shoe organizer|shoe organiser"),
         ("Mosquito Nets & Bedding", r"mosquito|bed net|folding net|mattress|bedding|pillow"),
@@ -146,11 +166,14 @@ RULES = {
         ("Home Comfort Appliances", r"fan|heater|cooler|humidifier|air purifier"),
     ],
     "Jewellery": [
+        ("Jewellery Care & Cleaning", r"(?:jewelry|jewel(?:l)?ery).*?(?:clean|polish)|(?:clean|polish).*?(?:jewelry|jewel(?:l)?ery)"),
+        ("Wristlet Bags & Pouches", r"wristlet.*pouch|pouch.*wristlet"),
         ("Necklaces", r"necklace|pendant|chain"),
         ("Bracelets & Bangles", r"bracelet|bangle|wrist"),
         ("Rings & Earrings", r"ring|earring|studs"),
     ],
     "Kids & Toys": [
+        ("Money Boxes & Piggy Banks", r"piggy\s*bank|money\s*box"),
         ("Toys & Games", r"toy|game|puzzle|teddy|plush|basketball hoop|doll|car\b"),
         ("Baby & Kids Products", r"baby|kids?\b|child|infant|school bag|feeding"),
         ("Child Safety Accessories", r"corner|safety guard|protector|child safety"),
@@ -213,6 +236,21 @@ def classify_product(category: str, name: str, description: str = "") -> tuple[s
         "mobile phone asseceries / gadget", "mobile & car accessories",
     }:
         category = "Car & Bike" if re.search(r"\b(?:car|vehicle|bike|motorbike)\b", f"{name} {description}", re.I) else "Phone Accessories"
+    # Correct only narrow, unmistakable product-title cases; do not infer from broad keywords.
+    title = f"{name} {description}"
+    targeted_overrides = (
+        (r"\bheight\s+growth\s+patch\b", "Health & Beauty"),
+        (r"\bdigital\s+wrist\s*watch\b", "Audio & Smartwatches"),
+        (r"\bwristlet\b.*\bpouch\b|\bpouch\b.*\bwristlet\b", "Bags & Accessories"),
+        (r"\b(?:garbage|trash|rubbish)\s*bags?\b.*\b(?:holder|hook|rack|dispenser)\b|\b(?:holder|hook|rack|dispenser)\b.*\b(?:garbage|trash|rubbish)\s*bags?\b", "Home & Storage"),
+        (r"\b(?:garbage|trash|rubbish)\s*bags?\b|\bbin\s*liners?\b", "Cleaning"),
+        (r"(?:jewelry|jewel(?:l)?ery).*?(?:clean|polish)|(?:clean|polish).*?(?:jewelry|jewel(?:l)?ery)", "Jewellery"),
+        (r"\btravel\b.*\b(?:tooth\s*brush|toothbrush)\b.*\bcase\b", "Fashion & Travel"),
+    )
+    for pattern, target in targeted_overrides:
+        if re.search(pattern, title, re.I):
+            category = target
+            break
     # Avoid broad guesses: fix only unmistakable household storage misfiled as apparel.
     if category == "Clothing & Footwear" and re.search(r"\bshoe\s+(?:rack|organizer|organiser)\b", name, re.I):
         category = "Home & Storage"

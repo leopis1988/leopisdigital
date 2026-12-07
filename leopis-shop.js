@@ -1,4 +1,5 @@
 /* ====== EDIT THESE ====== */
+const EXCLUDED_PRODUCT_IDS = new Set(["45-LACE-COTTON-SAREES", "45-DTF-BEADED-SAREES", "45-SUPER-VOILE-SAREE", "45-DTF-SAREES", "45-RENDA-SAREE"]);
 const CONFIG = {
   whatsapp: "94783366466",   // WhatsApp எண்: நாட்டுக்குறியீடு + எண், + அல்லது இடைவெளி இல்லாமல்
   currency: "Rs.",
@@ -8,28 +9,42 @@ const CONFIG = {
 /* ======================== */
 
 const T = {
-  en: {hero:"Everything for your home, family and fitness", sub:"Home appliances, kitchen, baby, headphones, fashion and fitness. Delivered across Sri Lanka.",
+  en: {hero:"Everything for your home, family and fitness", sub:"Home appliances, kitchen, baby, headphones, fashion and fitness. Confirm product and delivery details on WhatsApp.",
     search:"Search name, product code, or category…", searchAction:"Search", all:"All categories", cart:"Cart", add:"Add to cart", total:"Total", name:"Your name", phone:"Phone number",
     address:"Delivery address", cod:"Cash on delivery", order:"Order via WhatsApp", empty:"Your cart is empty", none:"No products found", viewCart:"View cart", checkout:"Checkout",
     remove:"Remove", prev:"Prev", next:"Next", items:"products", s0:"Recommended", s1:"Price: low to high", s2:"Price: high to low", s3:"Newest first", fill:"Please enter your name, mobile number and delivery address.",
     allSubcategories:"All subcategories", allStores:"All shops", store:"Shop", anyWarranty:"Any warranty status", withWarranty:"Warranty / return listed", noWarranty:"No warranty stated", noWarrantyInfo:"Warranty not listed", payment:"Payment method", codOption:"Cash on delivery", bankOption:"Bank transfer", bankNote:"Choose bank transfer to request payment instructions in WhatsApp. No payment is made on this site.", categoryLabel:"Category", subcategoryLabel:"Subcategory", storeLabel:"Shop", warrantyLabel:"Warranty", sortLabel:"Sort",
-    shopnow:"Shop now", allp:"All products", f1:"Island-wide delivery", f2:"Cash on delivery across Sri Lanka", f3:"Order on WhatsApp", f4:"Quality products",
+    shopnow:"Shop now", allp:"All products", f1:"Check address delivery on WhatsApp", f2:"Cash on delivery for serviceable addresses", f3:"Order on WhatsApp", f4:"Quality products",
     wa:"Confirm photo & details on WhatsApp", share:"Share product", copied:"Product link copied", merchant:"Shop", code:"Code", gl:"See photos on Google", sample:"Product images may be supplier samples and may differ in colour or model. Confirm the exact item, specifications and availability on WhatsApp before ordering.", sub:"Items", deliv:"Delivery", ddisc:"Delivery discount"},
-  si: {hero:"ඔබේ නිවසට, පවුලට සහ ශරීර යෝග්‍යතාවයට අවශ්‍ය සියල්ල", sub:"ගෘහ උපකරණ, මුළුතැන්ගෙය, ළමා අවශ්‍යතා, හෙඩ්ෆෝන්, ඇඳුම් සහ ෆිට්නස්. ශ්‍රී ලංකාව පුරා බෙදාහරිනු ලැබේ.",
+  si: {hero:"ඔබේ නිවසට, පවුලට සහ ශරීර යෝග්‍යතාවයට අවශ්‍ය සියල්ල", sub:"ගෘහ උපකරණ, මුළුතැන්ගෙය, ළමා අවශ්‍යතා, හෙඩ්ෆෝන්, ඇඳුම් සහ ෆිට්නස්. බෙදාහැරීමේ විස්තර WhatsApp හරහා තහවුරු කරන්න.",
     search:"නම, නිෂ්පාදන කේතය හෝ ප්‍රවර්ගය අනුව සොයන්න…", searchAction:"සොයන්න", all:"සියලුම ප්‍රවර්ග", cart:"කරත්තය", add:"කරත්තයට එක් කරන්න", total:"මුළු මුදල", name:"ඔබේ නම", phone:"දුරකථන අංකය",
     address:"බෙදාහැරීමේ ලිපිනය", cod:"බඩු ලැබුණු පසු මුදල් ගෙවීම", order:"WhatsApp හරහා ඇණවුම් කරන්න", empty:"කරත්තය හිස්ය", none:"නිෂ්පාදන හමු නොවීය", viewCart:"කරත්තය බලන්න", checkout:"ගෙවීමට යන්න",
     remove:"ඉවත් කරන්න", prev:"පෙර", next:"ඊළඟ", items:"නිෂ්පාදන", s0:"නිර්දේශිත", s1:"මිල: අඩු සිට වැඩි", s2:"මිල: වැඩි සිට අඩු", s3:"අලුත්ම පළමුව", fill:"කරුණාකර නම, ජංගම දුරකථන අංකය සහ ලිපිනය ඇතුළත් කරන්න.",
     allSubcategories:"සියලු උපප්‍රවර්ග", allStores:"සියලු වෙළඳසැල්", store:"වෙළඳසැල", anyWarranty:"ඕනෑම වගකීම් තත්ත්වයක්", withWarranty:"වගකීම් / ආපසු භාරගැනීම සඳහන්", noWarranty:"වගකීමක් නොමැති බව සඳහන්", noWarrantyInfo:"වගකීම් තොරතුරු සඳහන් නැත", payment:"ගෙවීමේ ක්‍රමය", codOption:"භාණ්ඩ ලැබුණු පසු මුදල් ගෙවීම", bankOption:"බැංකු මාරු කිරීම", bankNote:"බැංකු මාරු කිරීම තෝරන්න; ගෙවීම් උපදෙස් WhatsApp හරහා ඉල්ලන්න. මෙම වෙබ් අඩවියේ ගෙවීමක් සිදු නොවේ.", categoryLabel:"ප්‍රවර්ගය", subcategoryLabel:"උපප්‍රවර්ගம்", storeLabel:"වෙළඳසැල", warrantyLabel:"වගකීම", sortLabel:"පිළිවෙළ",
-    shopnow:"දැන්ම මිලදී ගන්න", allp:"සියලුම නිෂ්පාදන", f1:"රට පුරා බෙදාහැරීම", f2:"ශ්‍රී ලංකාව පුරා බඩු ලැබුණු පසු මුදල් ගෙවීම", f3:"WhatsApp හරහා ඇණවුම්", f4:"ගුණාත්මක නිෂ්පාදන",
+    shopnow:"දැන්ම මිලදී ගන්න", allp:"සියලුම නිෂ්පාදන", f1:"ලිපිනයට බෙදාහැරීම WhatsApp මගින් තහවුරු කරන්න", f2:"සේවා කළ හැකි ලිපින සඳහා භාණ්ඩ ලැබුණු පසු මුදල් ගෙවීම", f3:"WhatsApp හරහා ඇණවුම්", f4:"ගුණාත්මක නිෂ්පාදන",
     wa:"WhatsApp හරහා සැබෑ ඡායාරූප සහ විස්තර", share:"නිෂ්පාදනය බෙදාගන්න", copied:"නිෂ්පාදන සබැඳිය පිටපත් කළා", merchant:"වෙළඳසැල", code:"කේතය", gl:"Google හි ඡායාරූප බලන්න", sample:"පෙන්වන රූපය නිදර්ශනයකි. සැබෑ ඡායාරූප සහ වැඩි විස්තර සඳහා WhatsApp හරහා අපෙන් අසන්න.", sub:"භාණ්ඩ", deliv:"බෙදාහැරීම", ddisc:"බෙදාහැරීමේ වට්ටම"},
-  ta: {hero:"உங்கள் வீடு, குடும்பம் மற்றும் உடற்பயிற்சிக்கு தேவையான அனைத்தும்", sub:"வீட்டு உபகரணங்கள், சமையலறை, குழந்தைப் பொருட்கள், ஹெட்போன்கள், ஆடைகள் மற்றும் உடற்பயிற்சி. இலங்கை முழுவதும் விநியோகம்.",
+  ta: {hero:"உங்கள் வீடு, குடும்பம் மற்றும் உடற்பயிற்சிக்கு தேவையான அனைத்தும்", sub:"வீட்டு உபகரணங்கள், சமையலறை, குழந்தைப் பொருட்கள், ஹெட்போன்கள், ஆடைகள் மற்றும் உடற்பயிற்சி. விநியோக விவரங்களை WhatsApp இல் உறுதிப்படுத்தவும்.",
     search:"பெயர், தயாரிப்பு குறியீடு அல்லது வகை மூலம் தேடுங்கள்…", searchAction:"தேடுங்கள்", all:"அனைத்து வகைகள்", cart:"வண்டி", add:"வண்டியில் சேர்", total:"மொத்தம்", name:"உங்கள் பெயர்", phone:"தொலைபேசி எண்",
     address:"விநியோக முகவரி", cod:"பொருள் கிடைத்ததும் பணம் செலுத்துதல்", order:"WhatsApp மூலம் ஆர்டர் செய்யுங்கள்", empty:"வண்டி காலியாக உள்ளது", none:"பொருட்கள் எதுவும் இல்லை", viewCart:"வண்டியைப் பார்க்க", checkout:"செலுத்தி முடிக்க",
     remove:"நீக்கு", prev:"முந்தையது", next:"அடுத்தது", items:"பொருட்கள்", s0:"பரிந்துரைக்கப்பட்டவை", s1:"விலை: குறைவு முதல் அதிகம்", s2:"விலை: அதிகம் முதல் குறைவு", s3:"புதியவை முதலில்", fill:"பெயர், கைபேசி எண் மற்றும் விநியோக முகவரியை உள்ளிடவும்.",
     allSubcategories:"அனைத்து துணை வகைகள்", allStores:"அனைத்து கடைகள்", store:"கடை", anyWarranty:"எந்த உத்தரவாத நிலையும்", withWarranty:"உத்தரவாதம் / திருப்பி அளித்தல் குறிப்பிடப்பட்டுள்ளது", noWarranty:"உத்தரவாதம் இல்லை என்று குறிப்பிடப்பட்டுள்ளது", noWarrantyInfo:"உத்தரவாத விவரம் இல்லை", payment:"கட்டண முறை", codOption:"பொருள் கிடைத்ததும் பணம்", bankOption:"வங்கி பரிமாற்றம்", bankNote:"வங்கி பரிமாற்றத்தைத் தேர்ந்தெடுத்து WhatsApp இல் கட்டண விவரங்களைக் கோருங்கள். இந்த தளத்தில் பணம் செலுத்தப்படாது.", categoryLabel:"வகை", subcategoryLabel:"துணை வகை", storeLabel:"கடை", warrantyLabel:"உத்தரவாதம்", sortLabel:"வரிசை",
-    shopnow:"இப்போதே வாங்குங்கள்", allp:"அனைத்து பொருட்கள்", f1:"நாடு முழுவதும் விநியோகம்", f2:"இலங்கை முழுவதும் பொருள் கிடைத்ததும் பணம்", f3:"WhatsApp மூலம் ஆர்டர்", f4:"தரமான பொருட்கள்",
+    shopnow:"இப்போதே வாங்குங்கள்", allp:"அனைத்து பொருட்கள்", f1:"முகவரிக்கான விநியோகத்தை WhatsApp இல் உறுதிப்படுத்தவும்", f2:"சேவை செய்யக்கூடிய முகவரிகளுக்கு பொருள் கிடைத்ததும் பணம் செலுத்துதல்", f3:"WhatsApp மூலம் ஆர்டர்", f4:"தரமான பொருட்கள்",
     wa:"WhatsApp மூலம் உண்மையான படங்கள் மற்றும் விவரங்கள்", share:"பொருளைப் பகிரவும்", copied:"பொருள் இணைப்பு நகலெடுக்கப்பட்டது", merchant:"கடை", code:"குறியீடு", gl:"Google இல் படங்களைப் பார்க்க", sample:"காட்டப்படும் படம் மாதிரி மட்டுமே. உண்மையான படங்கள் மற்றும் மேலும் விவரங்களுக்கு WhatsApp இல் கேளுங்கள்.", sub:"பொருட்கள்", deliv:"டெலிவரி", ddisc:"டெலிவரி தள்ளுபடி"}
 };
+
+const CHECKOUT_UI = {
+  en: {buyNow:"Buy now", district:"District", selectDistrict:"Select your district", notes:"Order notes (optional)", reviewOrder:"Review the details in WhatsApp and tap Send. This is an order request; Leopis will confirm it manually.", deliveryFee:"Delivery fee", emptyOrder:"Your cart is empty.", descriptionPending:"Detailed product specifications are not available in this listing. Please confirm the exact item and availability on WhatsApp."},
+  si: {buyNow:"දැන්ම මිලදී ගන්න", district:"දිස්ත්‍රික්කය", selectDistrict:"ඔබේ දිස්ත්‍රික්කය තෝරන්න", notes:"ඇණවුම් සටහන් (විකල්ප)", reviewOrder:"WhatsApp හි විස්තර පරීක්ෂා කර Send ඔබන්න. මෙය ඇණවුම් ඉල්ලීමක් පමණි; Leopis විසින් අතින් තහවුරු කරනු ඇත.", deliveryFee:"බෙදාහැරීමේ ගාස්තුව", emptyOrder:"ඔබේ කරත්තය හිස්ය.", descriptionPending:"මෙම ලැයිස්තුවේ සවිස්තර නිෂ්පාදන තොරතුරු නොමැත. භාණ්ඩය සහ ලබාගත හැකි බව WhatsApp හරහා තහවුරු කරන්න."},
+  ta: {buyNow:"இப்போதே வாங்குங்கள்", district:"மாவட்டம்", selectDistrict:"உங்கள் மாவட்டத்தைத் தேர்ந்தெடுக்கவும்", notes:"ஆர்டர் குறிப்புகள் (விருப்பம்)", reviewOrder:"WhatsApp இல் விவரங்களைச் சரிபார்த்து Send என்பதை அழுத்துங்கள். இது ஆர்டர் கோரிக்கை மட்டுமே; Leopis கைமுறையாக உறுதிப்படுத்தும்.", deliveryFee:"விநியோகக் கட்டணம்", emptyOrder:"உங்கள் வண்டி காலியாக உள்ளது.", descriptionPending:"இந்தப் பட்டியலில் விரிவான தயாரிப்பு விவரங்கள் இல்லை. பொருள் மற்றும் கிடைப்பை WhatsApp இல் உறுதிப்படுத்துங்கள்."}
+};
+Object.keys(CHECKOUT_UI).forEach(code => Object.assign(T[code], CHECKOUT_UI[code]));
+const ORDER_COPY = {
+  en: {head:"Order request — Leopis Digital", status:"This is a request only. The order is not confirmed until Leopis replies on WhatsApp.", name:"Name", phone:"Contact number", address:"Delivery address", district:"District", payment:"Payment method", notes:"Order notes", details:"Order details", qty:"Quantity", unit:"Unit price", lineTotal:"Line total", subtotal:"Subtotal", delivery:"Delivery fee", discount:"Delivery discount", total:"Grand total", bank:"Bank transfer — please send payment instructions"},
+  si: {head:"ඇණවුම් ඉල්ලීම — Leopis Digital", status:"මෙය ඉල්ලීමක් පමණි. Leopis WhatsApp හරහා පිළිතුරු දී තහවුරු කරන තෙක් ඇණවුම තහවුරු නොවේ.", name:"නම", phone:"දුරකථන අංකය", address:"බෙදාහැරීමේ ලිපිනය", district:"දිස්ත්‍රික්කය", payment:"ගෙවීමේ ක්‍රමය", notes:"ඇණවුම් සටහන්", details:"ඇණවුම් විස්තර", qty:"ප්‍රමාණය", unit:"ඒකක මිල", lineTotal:"පේළි එකතුව", subtotal:"භාණ්ඩ එකතුව", delivery:"බෙදාහැරීමේ ගාස්තුව", discount:"බෙදාහැරීමේ වට්ටම", total:"මුළු එකතුව", bank:"බැංකු මාරු කිරීම — ගෙවීම් උපදෙස් එවන්න"},
+  ta: {head:"ஆர்டர் கோரிக்கை — Leopis Digital", status:"இது ஒரு கோரிக்கை மட்டுமே. Leopis WhatsApp இல் பதிலளித்து உறுதிப்படுத்தும் வரை ஆர்டர் உறுதி செய்யப்படாது.", name:"பெயர்", phone:"தொலைபேசி எண்", address:"விநியோக முகவரி", district:"மாவட்டம்", payment:"கட்டண முறை", notes:"ஆர்டர் குறிப்புகள்", details:"ஆர்டர் விவரங்கள்", qty:"அளவு", unit:"அலகு விலை", lineTotal:"வரி மொத்தம்", subtotal:"பொருட்களின் மொத்தம்", delivery:"விநியோகக் கட்டணம்", discount:"விநியோகத் தள்ளுபடி", total:"மொத்தத் தொகை", bank:"வங்கி பரிமாற்றம் — கட்டண வழிமுறைகளை அனுப்பவும்"}
+};
+const DISTRICTS = ["Ampara","Anuradhapura","Badulla","Batticaloa","Colombo","Galle","Gampaha","Hambantota","Jaffna","Kalutara","Kandy","Kegalle","Kilinochchi","Kurunegala","Mannar","Matale","Matara","Moneragala","Mullaitivu","Nuwara Eliya","Polonnaruwa","Puttalam","Ratnapura","Trincomalee","Vavuniya"];
+
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -79,8 +94,13 @@ const SEARCH_SYNONYMS = {
 };
 const SEARCH_STOP_WORDS = new Set(["a", "an", "and", "are", "best", "buy", "cheapest", "find", "for", "from", "in", "is", "lanka", "looking", "me", "my", "online", "of", "on", "or", "please", "price", "product", "products", "search", "shop", "show", "sri", "the", "to", "want", "with"]);
 function normalizeSearch(value) {
-  return String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-    .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+  return String(value || "").normalize("NFKD").toLowerCase()
+    .replace(/&/g, " and ").replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
+}
+function safeDescription(value) {
+  return String(value || "").split(/<br\s*\/?\s*>|\n+|(?<=[.!?])\s+/i)
+    .filter(part => !/\b(?:island[\s-]*wide|all\s+over\s+sri\s+lanka|across\s+sri\s+lanka)\b/i.test(part))
+    .join(" ").replace(/\s{2,}/g, " ").trim();
 }
 function oneEditAway(a, b) {
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -98,7 +118,7 @@ function tokenMatches(term, tokens, allowFuzzy = false) {
   const variants = [term, ...(SEARCH_SYNONYMS[term] || [])];
   if (term.length > 4 && term.endsWith("s")) variants.push(term.slice(0, -1));
   for (const variant of variants) for (const token of tokens) {
-    if (token === variant || (variant.length > 1 && token.startsWith(variant))) return true;
+    if (token === variant || (variant.length > 2 && token.startsWith(variant))) return true;
     if (allowFuzzy && variant.length >= 5 && token.length >= 5 && oneEditAway(variant, token)) return true;
   }
   return false;
@@ -108,16 +128,18 @@ function buildSearchIndex(items) {
   items.forEach(p => {
     const name = normalizeSearch([p.name, p.name_si, p.name_ta].filter(Boolean).join(" "));
     const category = normalizeSearch(p.category);
-    const description = normalizeSearch(p.description);
-    const code = normalizeSearch(p.id).replace(/\s+/g, "");
-    const all = [name, category, description, normalizeSearch(p.id)].filter(Boolean).join(" ");
+    const subcategory = normalizeSearch(p.subcategory);
+    const description = normalizeSearch([p.description, p.description_si, p.description_ta].map(safeDescription).filter(Boolean).join(" "));
+    const rawId = normalizeSearch(p.id);
+    const code = rawId.replace(/\s+/g, "");
+    const all = [name, category, subcategory, description, rawId].filter(Boolean).join(" ");
     searchIndex.set(String(p.id), {
-      name, category, subcategory: normalizeSearch(p.subcategory), code, all,
+      name, category, subcategory, code, all,
       nameCompact: name.replace(/\s+/g, ""), categoryCompact: category.replace(/\s+/g, ""),
       nameTokens: new Set(name.split(" ").filter(Boolean)),
       categoryTokens: new Set(category.split(" ").filter(Boolean)),
-      subcategoryTokens: new Set(normalizeSearch(p.subcategory).split(" ").filter(Boolean)),
-      tokens: new Set((all + " " + normalizeSearch(p.subcategory)).split(" ").filter(Boolean))
+      subcategoryTokens: new Set(subcategory.split(" ").filter(Boolean)),
+      tokens: new Set(all.split(" ").filter(Boolean))
     });
   });
 }
@@ -126,6 +148,8 @@ function scoreSearch(p, query, terms, allowFuzzy = false) {
   if (!index || !query) return 0;
   const compact = query.replace(/\s+/g, "");
   if (index.code === compact) return 1400;
+  // Every meaningful query term must match this product; partial multi-term results are excluded.
+  if (!terms.length || !terms.every(term => tokenMatches(term, index.tokens, allowFuzzy))) return 0;
   let score = 0;
   if (compact.length >= 3 && index.code.includes(compact)) score += 1000;
   if (index.name === query) score += 1200;
@@ -138,16 +162,11 @@ function scoreSearch(p, query, terms, allowFuzzy = false) {
   const nameHits = terms.filter(term => tokenMatches(term, index.nameTokens, allowFuzzy)).length;
   const categoryHits = terms.filter(term => tokenMatches(term, index.categoryTokens, allowFuzzy)).length;
   const subcategoryHits = terms.filter(term => tokenMatches(term, index.subcategoryTokens, allowFuzzy)).length;
-  const descTokens = new Set(normalizeSearch(p.description).split(" ").filter(Boolean));
-  const descriptionHits = terms.filter(term => tokenMatches(term, descTokens, allowFuzzy)).length;
-  const relevantHits = Math.max(nameHits, categoryHits + subcategoryHits, nameHits + subcategoryHits);
-  const exactPhrase = index.name.includes(query) || index.nameCompact.includes(compact) || index.category.includes(query) || index.categoryCompact.includes(compact) || index.subcategory.includes(query) || index.code.includes(compact);
-  if (!exactPhrase && relevantHits === 0 && descriptionHits === 0) return 0;
-  if (terms.length > 1 && !exactPhrase && relevantHits < Math.ceil(terms.length * 0.6)) return 0;
-  if (terms.length > 2 && relevantHits < 2 && !exactPhrase) return 0;
+  const descriptionTokens = new Set(normalizeSearch([p.description, p.description_si, p.description_ta].map(safeDescription).filter(Boolean).join(" ")).split(" ").filter(Boolean));
+  const descriptionHits = terms.filter(term => tokenMatches(term, descriptionTokens, allowFuzzy)).length;
   score += nameHits * 240 + subcategoryHits * 200 + categoryHits * 150 + descriptionHits * 30;
-  score += relevantHits === terms.length ? 300 : -(terms.length - relevantHits) * 100;
-  return Math.max(0, score);
+  score += 300;
+  return score;
 }
 const waUrl = msg => "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
 const askMsg = p => "Hi Leopis, I would like real photos and more details for: " + p.name + " (Code " + p.id + "). Price: " + money(pr(p)) + (p.warranty ? " | " + p.warranty : "");
@@ -234,7 +253,12 @@ function priceEl(p, cls) {
    1 store = 450 | 2 stores = 900 - 100 | 3 stores = 1350 - 300 | 4 stores = 1800 - 450 | 5 stores = 2250 - 800.
    Every product is assigned to Store 1–5; any missing or invalid value falls back to Store 5. */
 const DELIVERY = { perMerchant: 450, discount: { 1: 0, 2: 100, 3: 300, 4: 450, 5: 800 }, otherIs: 5 };
-const merchantNo = p => { const m = /(\d)/.exec(String(p.merchant || "")); const n = m ? +m[1] : DELIVERY.otherIs; return n >= 1 && n <= 10 ? n : DELIVERY.otherIs; };
+const merchantNo = p => {
+  const value = String(p.merchant || "").trim().toLowerCase();
+  const match = /^(?:(?:merchant|store|shop)[\s:_-]*)?(\d+)$/.exec(value);
+  const n = match ? Number(match[1]) : 0;
+  return n >= 1 && n <= 5 ? n : DELIVERY.otherIs;
+};
 function deliveryFor(ids) {
   const set = new Set();
   ids.forEach(id => { const p = byId[id]; if (p) set.add(merchantNo(p)); });
@@ -339,15 +363,24 @@ function openDetail(p) {
   const shots = el("div", "pd-shots"); shots.style.cssText = "display:flex;gap:8px;overflow:auto;margin:10px 0";
   [...new Set([p.image, ...(p.images || [])].filter(Boolean))].slice(1).forEach((src, i) => { const b = el("button", ""); b.type = "button"; b.setAttribute("aria-label", "Show product photo " + (i + 2)); b.style.cssText = "border:1px solid #ddd;border-radius:8px;padding:2px;background:white;flex:0 0 64px;height:64px"; const thumb = new Image(); thumb.src = src; thumb.alt = "Product photo " + (i + 2); thumb.style.cssText = "width:100%;height:100%;object-fit:contain"; thumb.onerror = () => b.remove(); b.append(thumb); b.onclick = () => { mainPhoto.src = src; }; shots.append(b); });
   const add = el("button", "add", t("add")); add.onclick = () => { addToCart(p.id); d.close(); };
+  const buy = el("button", "buy-now", t("buyNow")); buy.onclick = () => buyNow(p.id);
   const share = shareIconButton(t("share"), () => shareProduct(p));
   const wa = el("a", "wa-big", "💬 " + t("wa")); wa.href = waUrl(askMsg(p)); wa.target = "_blank"; wa.rel = "noopener";
   const gl = el("a", "wa-link", "🔍 " + (lang === "ta" ? "Google படங்கள் (உறுதி செய்யப்படாதவை)" : lang === "si" ? "Google images (not verified)" : "Google Images (not verified)")); gl.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(p.name); gl.target = "_blank"; gl.rel = "noopener";
-  body.append(im, shots, el("small", "merchant-ref", t("merchant") + " " + merchantNo(p)), el("small", "", t("code") + ": " + p.id + " · " + p.category), priceEl(p, "pd-price"),
+  body.append(im, shots, el("small", "", t("code") + ": " + p.id + " · " + p.category), priceEl(p, "pd-price"),
     ...(p.warranty ? [el("div", "wty", "🛡️ " + p.warranty)] : []),
-    el("p", "pd-desc", p.description || ""), add, share, wa, gl, el("p", "note", t("sample")), el("p", "note", t("cod")));
+    el("p", "pd-desc", safeDescription(p.description) || t("descriptionPending")), add, buy, share, wa, gl, el("p", "note", t("sample")), el("p", "note", t("cod")));
   d.append(head, body); d.showModal();
 }
 
+function populateDistrictOptions() {
+  const select = $("#cDistrict");
+  if (!select) return;
+  const previous = select.value;
+  select.replaceChildren(new Option(t("selectDistrict"), ""));
+  DISTRICTS.forEach(district => select.add(new Option(district, district)));
+  select.value = DISTRICTS.includes(previous) ? previous : "";
+}
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = t(n.dataset.t));
@@ -360,6 +393,7 @@ function applyLang() {
   const sort = $("#sort"), sortValue = sort.value || "0";
   sort.replaceChildren(new Option(t("s0"), "0"), new Option(t("s1"), "1"), new Option(t("s2"), "2"), new Option(t("s3"), "3"));
   sort.value = sortValue;
+  populateDistrictOptions();
   const storeFilter = $("#storeFilter"), storeValue = storeFilter.value;
   storeFilter.replaceChildren(new Option(t("allStores"), ""));
   [1, 2, 3, 4, 5].forEach(n => storeFilter.add(new Option(t("store") + " " + n, String(n))));
@@ -469,10 +503,11 @@ function render() {
     const titleLink = el("a", "product-detail-link", pname(p)); titleLink.href = productHref;
     title.append(titleLink);
     const add = el("button", "add", t("add")); add.onclick = () => addToCart(p.id);
-  const wa = el("a", "wa-link", "💬 " + t("wa")); wa.href = waUrl(askMsg(p)); wa.target = "_blank"; wa.rel = "noopener";
-    info.append(el("small", "merchant-ref", t("merchant") + " " + merchantNo(p)), title, el("small", "code", t("code") + ": " + p.id), el("small", "product-taxonomy", p.category + " · " + (p.subcategory || "Other")), priceEl(p, "price"));
+    const buy = el("button", "buy-now", t("buyNow")); buy.onclick = () => buyNow(p.id);
+    const wa = el("a", "wa-link", "💬 " + t("wa")); wa.href = waUrl(askMsg(p)); wa.target = "_blank"; wa.rel = "noopener";
+    info.append(title, el("small", "code", t("code") + ": " + p.id), el("small", "product-taxonomy", p.category + " · " + (p.subcategory || "Other")), priceEl(p, "price"));
     if (p.warranty) info.append(el("div", "wty", "🛡️ " + p.warranty));
-  info.append(add, wa);
+  info.append(add, buy, wa);
   img.append(shareIconButton(t("share"), () => shareProduct(p)));
   card.append(img, info); grid.append(card);
   });
@@ -508,23 +543,37 @@ function showCartDialog(focusCheckout = false) {
   if (!dlg.open) dlg.showModal();
   if (focusCheckout) requestAnimationFrame(() => { $("#checkout").scrollIntoView({behavior:"smooth", block:"start"}); $("#cName").focus({preventScroll:true}); });
 }
-function addToCart(id) { cart[id] = (cart[id] || 0) + 1; saveCart(); renderCart(); }
+function addToCart(id) {
+  if (!byId[id]) return;
+  cart[id] = (cart[id] || 0) + 1;
+  saveCart(); renderCart();
+}
+function buyNow(id) {
+  addToCart(id);
+  const detail = $("#detailDlg");
+  if (detail && detail.open) detail.close();
+  showCartDialog(true);
+}
 function renderCart() {
   const box = $("#cartItems"); box.replaceChildren();
   let sub = 0, count = 0, validIds = [];
+  Object.keys(cart).forEach(id => { if (!byId[id]) delete cart[id]; });
   Object.entries(cart).forEach(([id, qty]) => {
     const p = byId[id]; if (!p) return;
     validIds.push(id);
     sub += pr(p) * qty; count += qty;
-    const row = el("div", "row"), q = el("div", "qty");
+    const row = el("div", "row"), photo = imgEl(p), details = el("div", "cart-product"), controls = el("div", "cart-controls"), q = el("div", "qty");
+    photo.className = "cart-thumb"; photo.alt = pname(p);
+    details.append(el("strong", "", pname(p)), el("small", "cart-code", t("code") + ": " + p.id), el("b", "", money(pr(p) * qty)));
     const minus = el("button", "", "−"), plus = el("button", "", "+");
+    minus.type = plus.type = "button";
+    minus.setAttribute("aria-label", "Decrease quantity of " + pname(p));
+    plus.setAttribute("aria-label", "Increase quantity of " + pname(p));
     minus.onclick = () => { cart[id]--; if (cart[id] < 1) delete cart[id]; saveCart(); renderCart(); };
     plus.onclick = () => addToCart(id);
     q.append(minus, el("span", "", qty), plus);
-    const rm = el("button", "rm", t("remove")); rm.onclick = () => { delete cart[id]; saveCart(); renderCart(); };
-    const nm = el("div", "", pname(p)); nm.append(el("br"), el("small", "mtag", "Store " + merchantNo(p)));
-    row.append(nm, el("b", "", money(pr(p) * qty)), q, rm);
-    box.append(row);
+    const rm = el("button", "rm", t("remove")); rm.type = "button"; rm.onclick = () => { delete cart[id]; saveCart(); renderCart(); };
+    controls.append(q, rm); row.append(photo, details, controls); box.append(row);
   });
   if (!count) box.append(el("p", "empty", t("empty")));
   const dl = deliveryFor(validIds);
@@ -532,7 +581,7 @@ function renderCart() {
     const sum = el("div", "dsum");
     const line = (a, b, cls) => { const r = el("div", "dl" + (cls ? " " + cls : "")); r.append(el("span", "", a), el("b", "", b)); sum.append(r); };
     line(t("sub"), money(sub));
-    line(t("deliv") + " (Store " + dl.merchants.join(" + Store ") + ")", money(dl.fee));
+    line(t("deliveryFee"), money(dl.fee));
     if (dl.off) line(t("ddisc"), "− " + money(dl.off), "disc");
     box.append(sum);
   }
@@ -553,25 +602,32 @@ function updatePaymentNote() {
 }
 
 function sendOrder() {
+  const form = $("#checkout");
+  if (!form.reportValidity()) return;
   const name = $("#cName").value.trim(), phone = $("#cPhone").value.trim(), addr = $("#cAddr").value.trim();
-  if (!name || !phone || !addr) { alert(t("fill")); return; }
+  const district = $("#cDistrict").value, notes = $("#cNotes").value.trim();
   const phoneDigits = phone.replace(/\D/g, "");
-  if (phoneDigits.length < 9 || phoneDigits.length > 15) { alert(lang === "si" ? "කරුණාකර වලංගු ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න." : lang === "ta" ? "சரியான கைபேசி எண்ணை உள்ளிடவும்." : "Please enter a valid mobile number."); $("#cPhone").focus(); return; }
-  const ids = Object.keys(cart).filter(id => byId[id]);
+  if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+    alert(lang === "si" ? "කරුණාකර වලංගු ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න." : lang === "ta" ? "சரியான கைபேசி எண்ணை உள்ளிடவும்." : "Please enter a valid mobile number.");
+    $("#cPhone").focus(); return;
+  }
+  const ids = Object.keys(cart).filter(id => byId[id] && Number(cart[id]) > 0);
+  if (!ids.length) { alert(t("emptyOrder")); return; }
+  const copy = ORDER_COPY[lang] || ORDER_COPY.en;
   let sub = 0;
   const lines = ids.map((id, i) => {
-    const p = byId[id], qty = cart[id]; sub += pr(p) * qty;
-    return (i + 1) + ") " + p.name + " [" + p.id + "] (Shop " + merchantNo(p) + ") x" + qty + " = " + money(pr(p) * qty);
+    const p = byId[id], qty = Number(cart[id]); sub += pr(p) * qty;
+    return (i + 1) + ") " + p.name + " [" + p.id + "] — " + copy.qty + ": " + qty + " | " + copy.unit + ": " + money(pr(p)) + " | " + copy.lineTotal + ": " + money(pr(p) * qty);
   });
   const dl = deliveryFor(ids);
+  if (dl.n < 1 || dl.n > 5) { alert("We could not calculate the delivery fee. Please contact Leopis on WhatsApp."); return; }
   const method = $("#paymentMethod").value;
-  const paymentLine = method === "bank" ? t("bankNote") : t("cod");
-  const msg = ["New order - Leopis", "", "Name: " + name, "Phone: " + phone, "Address: " + addr, "Payment method: " + paymentLine, "", ...lines, "",
-    "Items: " + money(sub),
-    "Delivery (" + dl.n + " store" + (dl.n > 1 ? "s" : "") + "): " + money(dl.fee),
-    ...(dl.off ? ["Delivery discount: -" + money(dl.off)] : []),
-    "Total: " + money(sub + dl.pay)].join("\n");
-  window.open(waUrl(msg), "_blank");
+  const paymentLine = method === "bank" ? copy.bank : t("codOption");
+  const msg = [copy.head, copy.status, "", copy.name + ": " + name, copy.phone + ": " + phone, copy.address + ": " + addr, copy.district + ": " + district,
+    copy.payment + ": " + paymentLine, ...(notes ? [copy.notes + ": " + notes] : []), "", copy.details + ":", ...lines, "",
+    copy.subtotal + ": " + money(sub), copy.delivery + ": " + money(dl.fee), ...(dl.off ? [copy.discount + ": -" + money(dl.off)] : []), copy.total + ": " + money(sub + dl.pay), "",
+    copy.status].join("\n");
+  window.open(waUrl(msg), "_blank", "noopener");
 }
 
 const SUPABASE_URL = "https://efnpwdugjmjzqdkgdawa.supabase.co";
@@ -579,6 +635,19 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 // Loads products from Supabase (what the admin panel edits). Falls back to products_final.json if Supabase is empty or unreachable.
 const fixImg=u=>{u=(u||"").trim();const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)([\w-]{20,})/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1000":u};
 const versionPhoto=(u,v)=>{if(!u||!v)return u;try{const x=new URL(u,location.href);x.searchParams.set("photo_v",String(Date.parse(v)||v));return x.href}catch{return u}};
+const taxonomyMapPromise = fetch("product-taxonomy.json?v=20261206", {cache:"no-store"})
+  .then(r => r.ok ? r.json() : {}).catch(() => ({}));
+function resolveMerchant(value, product, fallback) {
+  if (value != null && String(value).trim()) return String(value).trim();
+  if (fallback != null && String(fallback).trim()) return String(fallback).trim();
+  const code = String(product.code || product.id || "").trim().toUpperCase();
+  if (code === "1630" || code === "1639") return "4";
+  if (/^100\d{3,}$/.test(code)) return "1";
+  if (code.startsWith("P0") || /^PO\d/.test(code)) return "2";
+  const source = [product.image, ...(Array.isArray(product.images) ? product.images : [])].join(" ").toLowerCase();
+  if (/fochant|forchant/.test(source) || /checking\s*warranty/i.test(String(product.warranty || ""))) return "3";
+  return "5";
+}
 async function loadProducts() {
   try {
     const rows = [];
@@ -593,21 +662,29 @@ async function loadProducts() {
     }
     if (!rows.length) throw new Error("Supabase empty");
     window.__src = "Supabase OK - " + rows.length + " products";
+    const taxonomyMap = await taxonomyMapPromise;
     const newestIds = new Set(rows.slice().sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 12).map(x => String(x.code || x.id)));
     return rows.map(x => {
-      const p = {id: x.code || String(x.id), dbId: Number(x.id) || 0, name: x.name, category: x.category, price: Number(x.price), image: versionPhoto(fixImg(x.image || (x.images && x.images[0]) || ""), x.updated_at || x.created_at), images: Array.isArray(x.images) ? [...new Set(x.images.map(u => versionPhoto(fixImg(u), x.updated_at || x.created_at)).filter(Boolean))] : [], updatedAt: x.updated_at || x.created_at, createdAt: x.created_at,
-        description: x.description, subcategory: x.subcategory, warranty: x.warranty, badge: x.badge,
-        merchant: x.merchant == null ? null : String(x.merchant), addedAt: x.added_at || x.updated_at || x.created_at,
+      const taxonomy = taxonomyMap[String(x.code || x.id).trim().toUpperCase()] || {};
+      const p = {id: x.code || String(x.id), dbId: Number(x.id) || 0, name: x.name, name_si: x.name_si, name_ta: x.name_ta, description_si: x.description_si, description_ta: x.description_ta, category: taxonomy.category || x.category, price: Number(x.price), image: versionPhoto(fixImg(x.image || (x.images && x.images[0]) || ""), x.updated_at || x.created_at), images: Array.isArray(x.images) ? [...new Set(x.images.map(u => versionPhoto(fixImg(u), x.updated_at || x.created_at)).filter(Boolean))] : [], updatedAt: x.updated_at || x.created_at, createdAt: x.created_at,
+        description: x.description, subcategory: taxonomy.subcategory || x.subcategory, warranty: x.warranty, badge: x.badge,
+        merchant: resolveMerchant(x.merchant, {code: x.code || x.id, name: x.name, warranty: x.warranty, image: x.image, images: x.images}, taxonomy.merchant), addedAt: x.added_at || x.updated_at || x.created_at,
         oldPrice: x.market_price == null ? null : Number(x.market_price), discount: x.market_price == null ? null : Number(x.discount_percent),
         base: x.cost == null ? null : Number(x.cost),
         pinned: x.pinned ? true : null, pinOrder: x.pin_order || 0, trending: x.trending ? true : null, newArrival: (x.new_arrival || newestIds.has(String(x.code || x.id))) ? true : null};
       Object.keys(p).forEach(k => (p[k] === null || p[k] === undefined) && delete p[k]);
       return p;
-    });
+    }).filter(p => !EXCLUDED_PRODUCT_IDS.has(String(p.id).toUpperCase()));
   } catch (e) {
     console.warn("Using products_final.json:", e.message);
     window.__src = "OLD JSON (Supabase failed: " + e.message + ")";
-    return fetch("products_final.json?v=" + Date.now(), {cache: "no-store"}).then(r => r.json());
+    return Promise.all([
+      fetch("products_final.json?v=" + Date.now(), {cache: "no-store"}).then(r => r.json()),
+      taxonomyMapPromise
+    ]).then(([rows, taxonomyMap]) => rows.filter(p => !EXCLUDED_PRODUCT_IDS.has(String(p.id).toUpperCase())).map(p => {
+      const taxonomy = taxonomyMap[String(p.id).trim().toUpperCase()] || {};
+      return {...p, merchant: resolveMerchant(p.merchant, p, taxonomy.merchant)};
+    }));
   }
 }
 

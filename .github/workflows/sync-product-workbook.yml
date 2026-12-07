@@ -1,0 +1,48 @@
+name: Sync product corrections workbook
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web-product-replacements.xlsx'
+      - '.github/workflows/sync-product-workbook.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: product-workbook-sync-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install workbook dependency
+        run: python -m pip install openpyxl
+      - name: Confirm committed workbook exists
+        run: test -f web-product-replacements.xlsx
+      - name: Apply Excel corrections and regenerate static pages
+        run: |
+          python sync_sheet_corrections.py
+          python generate_seo_pages.py
+      - name: Commit generated catalog and SEO pages
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add products_final.json removed_product_ids.json product_image_overrides.json images/sheet product-taxonomy.json index.html featured-products.html products categories sitemap.xml robots.txt
+          if git diff --cached --quiet; then
+            echo 'No generated changes to commit.'
+          else
+            git commit -m 'Sync catalog from product correction workbook'
+            git push
+          fi

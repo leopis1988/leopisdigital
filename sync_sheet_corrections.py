@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
-"""Apply product edits and stock actions from web-product-replacements.xlsx.
+"""Apply only the committed Excel corrections and stock actions.
 
-The workbook is an input file, not a disposable export. It is bootstrapped from
-its public Google Sheet only if missing, then preserved so committed Excel edits
-can be applied by GitHub Actions.
+This script does not import the separate Google product feed. The workbook must
+exist in the repository; workflow automation never replaces it from a remote sheet.
 """
 from __future__ import annotations
 
-import csv
-import io
 import json
 import re
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from urllib.request import Request, urlopen
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.comments import Comment
@@ -24,15 +20,10 @@ from openpyxl.utils import get_column_letter
 
 from import_sheet_products import download_sheet_image, normalize_category, normalize_image_url
 
-SHEET_CSV_URL = (
-    "https://docs.google.com/spreadsheets/d/"
-    "1nynAxa9BY-9l8c1-yQHKvpldpPfa1mAw1MRMyj1yxPs/export?format=csv&gid=0"
-)
 CATALOG = Path("products_final.json")
 WORKBOOK = Path("web-product-replacements.xlsx")
 REMOVED_IDS = Path("removed_product_ids.json")
 IMAGE_OVERRIDES = Path("product_image_overrides.json")
-USER_AGENT = "Leopis-Product-Workbook-Sync/2.0"
 
 HEADER_ALIASES = {
     "product_name": {"productname", "name"},
@@ -59,12 +50,6 @@ OPTIONAL_WORKBOOK_COLUMNS = [
 
 def normalize(value: object) -> str:
     return re.sub(r"[^a-z0-9]", "", str(value or "").strip().lower())
-
-
-def fetch_rows() -> list[list[str]]:
-    request = Request(SHEET_CSV_URL, headers={"User-Agent": USER_AGENT})
-    with urlopen(request, timeout=30) as response:
-        return list(csv.reader(io.TextIOWrapper(response, encoding="utf-8-sig", newline="")))
 
 
 def locate_headers(rows: list[list[object]]) -> tuple[int, dict[str, int]]:
@@ -155,34 +140,9 @@ def action_kind(value: object) -> str:
     raise ValueError(f"Unsupported Action {value!r}; use Keep, Out of stock - remove, or Restock.")
 
 
-def bootstrap_workbook() -> bool:
-    """Create the Excel input only if absent; never overwrite a user's workbook."""
-    if WORKBOOK.exists():
-        return False
-    rows = fetch_rows()
-    header_row, indexes = locate_headers(rows)
-    workbook = Workbook()
-    sheet = workbook.active
-    sheet.title = "Products"
-    max_columns = max(max((len(row) for row in rows), default=0), max(indexes.values(), default=-1) + 1)
-    for r, row in enumerate(rows, start=1):
-        for c in range(1, max_columns + 1):
-            value = row[c - 1] if c <= len(row) else ""
-            if c - 1 in {indexes.get("published_rate"), indexes.get("new_rate")} and r - 1 > header_row:
-                rate = parse_rate(value)
-                if rate is not None:
-                    sheet.cell(row=r, column=c, value=rate)
-                    continue
-            sheet.cell(row=r, column=c, value=str(value or ""))
-    sheet.freeze_panes = f"A{header_row + 2}"
-    workbook.save(WORKBOOK)
-    workbook.close()
-    print(f"Created {WORKBOOK} from its public Google Sheet because the workbook was missing.")
-    return True
-
-
 def prepare_workbook() -> bool:
-    bootstrap_workbook()
+    if not WORKBOOK.is_file():
+        raise FileNotFoundError(f"{WORKBOOK} is required; this workflow only uses the committed Excel workbook.")
     workbook = load_workbook(WORKBOOK)
     sheet = workbook["Products"] if "Products" in workbook.sheetnames else workbook.active
     values = [[sheet.cell(row=r, column=c).value for c in range(1, sheet.max_column + 1)] for r in range(1, sheet.max_row + 1)]
@@ -244,7 +204,8 @@ def prepare_workbook() -> bool:
     if "Instructions" not in workbook.sheetnames:
         instructions = workbook.create_sheet("Instructions")
         instructions.append(["Edit this workbook, then upload/replace web-product-replacements.xlsx in the GitHub repository."])
-        instructions.append(["GitHub Actions checks the workbook every 15 minutes and also runs when this workbook is pushed to main."])
+        instructions.append(["GitHub Actions runs when this workbook is pushed to main or when manually started from the Actions tab. No timed polling is used."])
+        instructions.append(["This workflow applies only this correction workbook; it does not import the separate Google product feed."])
         instructions.append(["Product code plus name identify the item. Leave optional New fields blank to keep their current values."])
         instructions.append(["For a price change, enter the previous live price in Published Rate and the desired price in New Rate."])
         instructions.append(["For a photo change, paste the new individual image URL into if new image. Supported Google Drive file links are downloaded into the site."])
@@ -348,8 +309,14 @@ def apply_rows(rows: list[list[object]], header_row: int, indexes: dict[str, int
                 print(f"{code}: {hidden_id} is already removed from the website; keeping it suppressed.")
                 continue
             if action == "remove" and exact_id not in by_id:
-                # The workbook code is required to be the exact catalog ID for safe removal.
-                raise ValueError(f"Cannot safely remove {code}: product is not in the catalog; use its exact product ID.")
+                # The workbook marks this exact product code out of stock, but it is already
+                # absent from the current catalog. Suppress that exact code so a later import
+                # cannot silently republish it; never guess at a similar product.
+                if exact_id not in removed:
+                    removed.add(exact_id)
+                    changed = True
+                print(f"{code}: already absent from the catalog; exact workbook code added to the suppression list.")
+                continue
             if action == "remove" and not actions_only:
                 raise ValueError(f"Cannot safely remove {code}: no unique catalog match.")
             if action != "restock":

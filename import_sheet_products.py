@@ -112,11 +112,12 @@ def parse_price(value: str) -> int | None:
 
 
 def parse_merchant(value: str, product_id: str = "", warranty: str = "", image: str = "") -> str:
-    """Map explicit merchant labels and known product-code/source patterns."""
+    """Map explicit seller values and user-defined product/source patterns to 1–5."""
     text = (value or "").strip().lower()
-    match = re.search(r"merchant\s*([1-5])", text)
-    if match:
-        return match.group(1)
+    explicit = re.fullmatch(r"(?:(?:merchant|store|shop)\s*)?(\d+)", text)
+    if explicit:
+        number = int(explicit.group(1))
+        return str(number) if 1 <= number <= 5 else "5"
 
     code = str(product_id or "").strip().upper()
     normalized_text = re.sub(r"[^a-z0-9]", "", text)
@@ -124,6 +125,8 @@ def parse_merchant(value: str, product_id: str = "", warranty: str = "", image: 
     source = f"{text} {(image or '').lower()}"
     normalized_source = re.sub(r"[^a-z0-9]", "", source)
 
+    if code in {"1630", "1639"}:
+        return "4"
     if re.fullmatch(r"100\d{3,}", code):
         return "1"
     if code.startswith("P0") or re.match(r"^PO\d", code) or re.search(r"\bp[0o]\s*series\b", text):

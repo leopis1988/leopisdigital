@@ -12,6 +12,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlencode
 from product_taxonomy import classify_product
+from import_sheet_products import parse_merchant
 
 ROOT = "https://leopisdigital.com"
 ROOT_DIR = Path(__file__).resolve().parent
@@ -24,6 +25,7 @@ ROBOTS_PATH = ROOT_DIR / "robots.txt"
 CATEGORY_SEO_PATH = ROOT_DIR / "category_seo.json"
 CAMPAIGN_IDS_PATH = ROOT_DIR / "meta_campaign_ids.json"
 FEATURED_PAGE_PATH = ROOT_DIR / "featured-products.html"
+TAXONOMY_MAP_PATH = ROOT_DIR / "product-taxonomy.json"
 FEATURED_PAGE_URL = f"{ROOT}/featured-products.html"
 POLICY_PAGE_URLS = [
     f"{ROOT}/about.html",
@@ -111,7 +113,18 @@ def unique_category_slugs(categories: list[str]) -> dict[str, str]:
 
 
 def usable_description(product: dict) -> str:
-    description = one_line(product.get("description", ""))
+    description = clean_text(product.get("description", ""))
+    parts = re.split(r"\n+|(?<=[.!?])\s+", description)
+    safe_parts = [
+        re.sub(r"\s+", " ", part).strip()
+        for part in parts
+        if part.strip() and not re.search(
+            r"\b(?:island[\s-]*wide|all\s+over\s+sri\s+lanka|across\s+sri\s+lanka)\b",
+            part,
+            re.I,
+        )
+    ]
+    description = " ".join(safe_parts)
     if description.casefold() in PLACEHOLDERS:
         return ""
     return description
@@ -160,6 +173,9 @@ def is_indexable(product: dict) -> bool:
     name = one_line(product.get("name", ""))
     if not name or name.casefold() in PLACEHOLDERS:
         return False
+    # Preserve product URLs but noindex pages with absent or fragmentary catalog descriptions.
+    if len(usable_description(product)) < 40:
+        return False
     category = one_line(product.get("category", "")).casefold()
     searchable = " ".join(
         [name, one_line(product.get("description", ""))]
@@ -177,16 +193,12 @@ def factual_product_description(product: dict, price: Decimal) -> str:
     name = one_line(product.get("name", ""))
     category = one_line(product.get("category", "product"))
     subcategory = one_line(product.get("subcategory", ""))
-    merchant = one_line(product.get("merchant", ""))
     warranty = one_line(product.get("warranty", ""))
     parts = [f"{name} is listed in {category}" + (f" under {subcategory}" if subcategory else "") + " for customers in Sri Lanka.",
              f"The current listed price is LKR {price_text(price)}."]
-    if merchant:
-        parts.append(f"This item is listed by Shop {merchant}.")
     if warranty:
         parts.append(f"Listed warranty information: {warranty}.")
     parts.append("Detailed specifications have not been supplied in the catalog; confirm product details and current availability with Leopis Digital before ordering.")
-    parts.append("Island-wide delivery is available in Sri Lanka; ask Leopis Digital to confirm delivery charges.")
     return " ".join(parts)
 
 
@@ -199,9 +211,9 @@ def product_description(product: dict, price: Decimal) -> str:
     name = one_line(product.get("name"))
     detail = usable_description(product)
     if detail:
-        candidate = f"Shop {name} in Sri Lanka for LKR {price_text(price)}. {truncate(detail, 82)} Island-wide delivery and cash on delivery. Confirm availability on WhatsApp."
+        candidate = f"Shop {name} in Sri Lanka for LKR {price_text(price)}. {truncate(detail, 82)} Confirm delivery serviceability, fee and timing on WhatsApp; cash on delivery may be available."
     else:
-        candidate = f"Shop {name} in Sri Lanka for LKR {price_text(price)}. Confirm product details and availability on WhatsApp. Island-wide delivery and cash on delivery."
+        candidate = f"Shop {name} in Sri Lanka for LKR {price_text(price)}. Confirm product details, availability and delivery serviceability on WhatsApp; cash on delivery may be available."
     return truncate(candidate, 158)
 
 
@@ -270,18 +282,13 @@ def store_policy_jsonld() -> dict:
         "hasShippingService": {
             "@type": "ShippingService",
             "@id": ROOT + "/#shipping",
-            "name": "Sri Lanka island-wide delivery",
+            "name": "Sri Lanka delivery serviceability",
             "description": (
-                "Delivery for a one-store order is Rs. 450. Multi-store orders use the discounted tiers "
-                "shown at checkout. Delivery timing and address serviceability are confirmed on WhatsApp. "
+                "Delivery tiers are shown at checkout. Address-specific delivery availability, charges and timing "
+                "are confirmed by Leopis on WhatsApp. "
                 "See " + ROOT + "/delivery.html."
             ),
             "fulfillmentType": "https://schema.org/FulfillmentTypeDelivery",
-            "shippingConditions": [{
-                "@type": "ShippingConditions",
-                "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "LK"},
-                "shippingRate": {"@type": "MonetaryAmount", "value": 450, "currency": "LKR"},
-            }],
         },
         "hasMerchantReturnPolicy": {
             "@type": "MerchantReturnPolicy",
@@ -400,10 +407,10 @@ def product_page(product: dict, category_urls: dict[str, str]) -> tuple[str, boo
         image_block = f'<img class="product-image" src="{html.escape(img, quote=True)}" alt="{html.escape(name, quote=True)}" fetchpriority="high">'
     else:
         image_block = '<div class="product-image" role="img" aria-label="Product image not available"></div>'
-    if description_plain:
+    if usable_description(product):
         description_block = f'<h2>Product details</h2><p class="description">{html.escape(description).replace(chr(10), "<br>")}</p>'
     else:
-        description_block = '<p class="notice">Product details are being confirmed. Ask Leopis to confirm specifications and availability before ordering.</p>'
+        description_block = '<p class="notice">Detailed product specifications were not supplied in this listing. Please confirm the exact item, included accessories and current availability with Leopis Digital before ordering.</p>'
     warranty = one_line(product.get("warranty"))
     warranty_block = f'<p class="warranty"><strong>Warranty information:</strong> {html.escape(warranty)}</p>' if warranty else ""
     brand = one_line(product.get("brand", ""))
@@ -452,7 +459,7 @@ def product_page(product: dict, category_urls: dict[str, str]) -> tuple[str, boo
 <p class="category">{html.escape(category)} · {html.escape(subcategory)} · Sri Lanka</p>
 <h1>{html.escape(heading_name)}</h1>
 <p class="price">Rs. {html.escape(price_text(price))}{old_price_block}</p>
-<p class="code"><strong>Product code:</strong> {html.escape(product_id)} · <strong>Shop:</strong> {html.escape(str(product.get("merchant") or "5"))}</p>
+<p class="code"><strong>Product code:</strong> {html.escape(product_id)}</p>
 {brand_block}
 {identifiers_block}
 {warranty_block}
@@ -461,7 +468,7 @@ def product_page(product: dict, category_urls: dict[str, str]) -> tuple[str, boo
 <div class="actions"><a class="button" href="{html.escape(interactive_url, quote=True)}">View and order this product</a>{share_button(canonical, name, f"{name} — LKR {price_text(price)} at Leopis Digital Sri Lanka", "Share product")}<a class="button secondary" href="{html.escape(wa_url, quote=True)}" target="_blank" rel="noopener">Confirm on WhatsApp</a></div>
 </div>
 </article>
-<section class="store-info"><h2>Ordering from Sri Lanka</h2><p>Leopis Digital offers island-wide delivery and cash on delivery. You may also request bank-transfer instructions through WhatsApp; this website does not take payment. Delivery for an order from one store is Rs. 450; multi-store carts use the discounted tiers shown on the <a href="/delivery.html">delivery page</a>. Returns and warranty terms are product-specific; see the <a href="/returns-warranty.html">returns and warranty policy</a>.</p><p>Confirm product availability, specifications and timing on WhatsApp. <a href="https://wa.me/94783366466">Chat with Leopis: +94 78 336 6466</a></p><p>Browse more: <a href="{html.escape(cat_url, quote=True)}">{html.escape(category)} in Sri Lanka</a> · <a href="/">All products</a></p></section>
+<section class="store-info"><h2>Ordering from Sri Lanka</h2><p>Send your full address and district on WhatsApp so Leopis can confirm delivery serviceability, charges and timing before accepting the order. Cash on delivery may be available for serviceable addresses. You may also request bank-transfer instructions through WhatsApp; this website does not take payment. The checkout shows the delivery tiers for the products in your cart; see the <a href="/delivery.html">delivery page</a>. Returns and warranty terms are product-specific; see the <a href="/returns-warranty.html">returns and warranty policy</a>.</p><p>Confirm product availability, specifications and timing on WhatsApp. <a href="https://wa.me/94783366466">Chat with Leopis: +94 78 336 6466</a></p><p>Browse more: <a href="{html.escape(cat_url, quote=True)}">{html.escape(category)} in Sri Lanka</a> · <a href="/">All products</a></p></section>
 </main>
 <footer class="footer wrap">Leopis (Pvt) Ltd · Sri Lanka · <a href="/">Leopis Digital</a> · <a href="/about.html">About</a> · <a href="/delivery.html">Delivery</a> · <a href="/returns-warranty.html">Returns &amp; warranty</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
 <script src="/share.js" defer></script>
@@ -487,7 +494,7 @@ def category_page(category: str, products: list[dict], product_urls: dict[str, s
         img_block = f'<img src="{html.escape(img, quote=True)}" alt="{html.escape(name, quote=True)}" loading="lazy">' if img else ""
         subcategory = one_line(product.get("subcategory")) or f"Other {category}"
         warranty = one_line(product.get("warranty"))
-        details = f'<span class="small">Rs. {html.escape(price)} · Shop {html.escape(str(product.get("merchant") or "5"))} · Code {html.escape(str(product["id"]))}</span>'
+        details = f'<span class="small">Rs. {html.escape(price)} · Code {html.escape(str(product["id"]))}</span>'
         if warranty:
             details += f'<span class="small warranty">{html.escape(warranty)}</span>'
         product_link = f'<a class="product-card-link" href="{html.escape(url, quote=True)}">{img_block}<div class="product-card-body"><h3>{html.escape(truncate(name, 80))}</h3><span class="small subcategory-label">{html.escape(subcategory)}</span>{details}</div></a>'
@@ -521,7 +528,7 @@ def category_page(category: str, products: list[dict], product_urls: dict[str, s
     questions = seo.get("questions", [])
     q1 = questions[0] if questions else f"What can I find in {category}?"
     q2 = questions[1] if len(questions) > 1 else "How can I check a product’s details and warranty?"
-    faq = f'''<section class="category-faq"><h2>Questions about {html.escape(category)}</h2><details><summary>{html.escape(q1)}</summary><p>{html.escape(intro)} Browse the product groups below to see the current listings.</p></details><details><summary>{html.escape(q2)}</summary><p>Each product card shows its current listed price and shop number. Open a product page to review its description and any warranty information currently provided, then contact Leopis to confirm details before ordering.</p></details></section>'''
+    faq = f'''<section class="category-faq"><h2>Questions about {html.escape(category)}</h2><details><summary>{html.escape(q1)}</summary><p>{html.escape(intro)} Browse the product groups below to see the current listings.</p></details><details><summary>{html.escape(q2)}</summary><p>Each product card shows its current listed price and product code. Open a product page to review its description and any warranty information currently provided, then contact Leopis to confirm details before ordering.</p></details></section>'''
     body = f'''{head}
 <body>
 {header_html()}
@@ -530,7 +537,7 @@ def category_page(category: str, products: list[dict], product_urls: dict[str, s
 <h1>{html.escape(h1)}</h1>
 <p class="category-intro">{html.escape(intro)}</p>
 <div class="category-page-share"><span>Share this category catalogue</span>{share_button(canonical, category + " in Sri Lanka", f"Browse {category} products at Leopis Digital, Sri Lanka.", "Share category")}</div>
-<p>{len(products):,} products · Browse by subcategory, shop number and listed warranty.</p>
+<p>{len(products):,} products · Browse by subcategory and listed warranty.</p>
 <nav class="subcategory-nav" aria-label="Browse {html.escape(category, quote=True)} subcategories">{''.join(nav)}</nav>
 {''.join(sections)}
 {faq}
@@ -549,7 +556,7 @@ def featured_products_page(products: list[dict], product_urls: dict[str, str]) -
     title = "Featured Products in Sri Lanka | Leopis Digital"
     description = (
         "Browse 50 featured products from Leopis Digital in Sri Lanka. View current LKR prices, "
-        "product details, ordering information and island-wide delivery options."
+        "product details, ordering information and address-specific delivery serviceability."
     )
     share_image = image_url(products[0]) if products else ROOT + "/logo.png"
     head = page_head(title, description, canonical, share_image, "website")
@@ -607,7 +614,7 @@ def featured_products_page(products: list[dict], product_urls: dict[str, str]) -
 <h1>Featured Products in Sri Lanka</h1>
 <p class="category-intro">Explore 50 selected products across home, kitchen, gadgets, lighting, car and family categories. Prices shown are the current prices listed on the Leopis Digital website. Product availability is confirmed when ordering; delivery charges are separate and shown on the <a href="/delivery.html">delivery page</a>.</p>
 <section class="product-grid" aria-label="50 featured products">{''.join(cards)}</section>
-<section class="store-info"><h2>Ordering from Leopis Digital</h2><p>Open any product to check its details and order options. Cash on delivery is available in Sri Lanka. <a href="/delivery.html">See delivery charges</a> · <a href="/returns-warranty.html">Returns and warranty</a> · <a href="/">Browse all products</a>.</p></section>
+<section class="store-info"><h2>Ordering from Leopis Digital</h2><p>Open any product to check its details and order options. Ask Leopis on WhatsApp to confirm product availability, address serviceability, delivery charges, timing and payment options before accepting an order. <a href="/delivery.html">See delivery charges</a> · <a href="/returns-warranty.html">Returns and warranty</a> · <a href="/">Browse all products</a>.</p></section>
 </main>
 <footer class="footer wrap">Leopis (Pvt) Ltd · Sri Lanka · <a href="/">Leopis Digital</a> · <a href="/about.html">About</a> · <a href="/delivery.html">Delivery</a> · <a href="/returns-warranty.html">Returns &amp; warranty</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
 <script src="/share.js" defer></script>
@@ -686,6 +693,28 @@ def main() -> None:
         CATALOG_PATH.write_text(json.dumps(products, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print("Updated product category and subcategory taxonomy in products_final.json.")
 
+    # Supabase is still the live product-content source; this compact map keeps
+    # its storefront categories aligned with the locally reviewed taxonomy.
+    taxonomy_map = {
+        str(product["id"]).strip().upper(): {
+            "category": one_line(product.get("category")),
+            "subcategory": one_line(product.get("subcategory")),
+            "merchant": (
+                str(product.get("merchant")).strip()
+                if product.get("merchant") is not None and str(product.get("merchant")).strip()
+                else parse_merchant(
+                    "", str(product.get("id", "")), str(product.get("warranty", "")),
+                    str(product.get("image", ""))
+                )
+            ),
+        }
+        for product in products
+    }
+    TAXONOMY_MAP_PATH.write_text(
+        json.dumps(taxonomy_map, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+
     product_urls = {str(p["id"]): f"{ROOT}/products/{product_slug(p)}.html" for p in products}
     if len(set(product_urls.values())) != len(products):
         raise RuntimeError("Product page slug collision; fix the catalog names or IDs before publishing")
@@ -697,9 +726,6 @@ def main() -> None:
     if missing_campaign_ids:
         raise RuntimeError("Featured campaign product IDs are missing from the catalog: " + ", ".join(missing_campaign_ids))
     campaign_products = [products_by_id[str(item)] for item in campaign_ids]
-    nonindexable_campaign_ids = [str(item) for item in campaign_ids if not is_indexable(products_by_id[str(item)])]
-    if nonindexable_campaign_ids:
-        raise RuntimeError("Featured campaign products must have indexable product pages: " + ", ".join(nonindexable_campaign_ids))
     categories = sorted({one_line(p.get("category")) for p in products if one_line(p.get("category"))})
     category_slugs = unique_category_slugs(categories)
     category_urls = {category: f"{ROOT}/categories/{category_slugs[category]}.html" for category in categories}
@@ -747,7 +773,7 @@ def main() -> None:
     not_indexed = len(products) - indexable_count
     print(
         f"Generated {len(products)} product pages ({indexable_count} indexable, "
-        f"{not_indexed} noindex for sensitive claims or unusable product titles), "
+        f"{not_indexed} noindex for sensitive claims, thin descriptions or unusable product titles), "
         f"{len(categories)} category pages, a 50-product featured page, and sitemap.xml."
     )
 
