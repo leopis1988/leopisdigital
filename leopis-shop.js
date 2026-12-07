@@ -92,11 +92,41 @@ const SEARCH_SYNONYMS = {
   organizer: ["organiser"], organiser: ["organizer"], adapter: ["adaptor"], adaptor: ["adapter"],
   handbag: ["purse"], purse: ["handbag"], spectacles: ["eyeglasses"], eyeglasses: ["spectacles"]
 };
+Object.assign(SEARCH_SYNONYMS, {
+  "கைபேசி": ["phone", "mobile", "smartphone"], "தொலைபேசி": ["phone", "mobile", "smartphone"], "மொபைல்": ["phone", "mobile"],
+  "சமையலறை": ["kitchen", "cookware"], "சமையல்": ["kitchen", "cookware"],
+  "மின்விசிறி": ["fan"], "விசிறி": ["fan"], "சார்ஜர்": ["charger"], "கேபிள்": ["cable"],
+  "இயர்போன்": ["earphones", "earbuds", "headphones"], "ஹெட்போன்": ["headphones", "earphones"],
+  "கடிகாரம்": ["watch", "clock"], "கைக்கடிகாரம்": ["watch"], "பொம்மை": ["toy", "toys", "kids"],
+  "விளக்கு": ["lamp", "light"], "ஆடை": ["clothing", "clothes", "fashion"], "ஆடைகள்": ["clothing", "clothes", "fashion"],
+  "காலணி": ["shoes", "footwear"], "காலணிகள்": ["shoes", "footwear"], "அழகு": ["beauty", "cosmetic"],
+  "குளியலறை": ["bathroom"], "சுத்தம்": ["cleaning", "cleaner"], "பை": ["bag", "handbag"],
+  "கார்": ["car", "automotive"], "விளையாட்டு": ["sports", "fitness"], "செல்லப்பிராணி": ["pet", "pets"], "ஆரோக்கியம்": ["health", "beauty"],
+  "දුරකථනය": ["phone", "mobile", "smartphone"], "දුරකථන": ["phone", "mobile", "smartphone"], "ජංගම": ["phone", "mobile"],
+  "මුළුතැන්ගෙය": ["kitchen", "cookware"], "මුළුතැන්ගෙයි": ["kitchen", "cookware"],
+  "පංකාව": ["fan"], "විදුලිපංකාව": ["fan"], "චාජරය": ["charger"], "චාජර්": ["charger"], "කේබලය": ["cable"], "කේබල්": ["cable"],
+  "ඉයර්ෆෝන්": ["earphones", "earbuds", "headphones"], "හෙඩ්ෆෝන්": ["headphones", "earphones"],
+  "ඔරලෝසුව": ["watch", "clock"], "ඔරලෝසු": ["watch", "clock"], "සෙල්ලම්": ["toy", "toys", "kids"],
+  "ලාම්පුව": ["lamp", "light"], "ආලෝකය": ["light", "lighting"], "ඇඳුම්": ["clothing", "clothes", "fashion"],
+  "සපත්තු": ["shoes", "footwear"], "රූපලාවණ්‍ය": ["beauty", "cosmetic"], "නානකාමරය": ["bathroom"],
+  "පිරිසිදු": ["cleaning", "cleaner"], "බෑගය": ["bag", "handbag"], "බෑග්": ["bag", "handbag"],
+  "මෝටර්": ["motor", "car", "bike"], "රථය": ["car", "vehicle"], "ක්‍රීඩා": ["sports", "fitness"],
+  "ව්‍යායාම": ["fitness", "exercise"], "සුරතල්": ["pet", "pets"], "සෞඛ්‍ය": ["health", "beauty"]
+});
 const SEARCH_STOP_WORDS = new Set(["a", "an", "and", "are", "best", "buy", "cheapest", "find", "for", "from", "in", "is", "lanka", "looking", "me", "my", "online", "of", "on", "or", "please", "price", "product", "products", "search", "shop", "show", "sri", "the", "to", "want", "with"]);
+[
+  "இலங்கை", "சிறந்த", "குறைந்த", "விலை", "பொருள்", "பொருட்கள்", "வாங்க", "வாங்கவும்", "ஆன்லைனில்", "எனக்கு", "தயவுசெய்து", "தேவை", "எங்கே", "கிடைக்கும்",
+  "ශ්‍රී", "ලංකා", "භාණ්ඩ", "නිෂ්පාදන", "මිල", "මිලදී", "ගන්න", "අන්තර්ජාලයෙන්", "හොඳම", "අඩු", "මට", "කරුණාකර", "සොයන්න", "අවශ්‍ය", "සඳහා"
+].forEach(word => SEARCH_STOP_WORDS.add(word));
 function normalizeSearch(value) {
   return String(value || "").normalize("NFKD").toLowerCase()
-    .replace(/&/g, " and ").replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
+    .replace(/[\u200c\u200d]/g, "").replace(/&/g, " and ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
 }
+const SEARCH_SYNONYMS_NORMALIZED = new Map(
+  Object.entries(SEARCH_SYNONYMS).map(([term, variants]) => [normalizeSearch(term), variants])
+);
+const SEARCH_STOP_WORDS_NORMALIZED = new Set([...SEARCH_STOP_WORDS].map(normalizeSearch));
 function safeDescription(value) {
   return String(value || "").split(/<br\s*\/?\s*>|\n+|(?<=[.!?])\s+/i)
     .filter(part => !/\b(?:island[\s-]*wide|all\s+over\s+sri\s+lanka|across\s+sri\s+lanka)\b/i.test(part))
@@ -115,7 +145,7 @@ function oneEditAway(a, b) {
   return edits + ((i < a.length || j < b.length) ? 1 : 0) <= 1;
 }
 function tokenMatches(term, tokens, allowFuzzy = false) {
-  const variants = [term, ...(SEARCH_SYNONYMS[term] || [])];
+  const variants = [term, ...(SEARCH_SYNONYMS[term] || SEARCH_SYNONYMS_NORMALIZED.get(term) || [])];
   if (term.length > 4 && term.endsWith("s")) variants.push(term.slice(0, -1));
   for (const variant of variants) for (const token of tokens) {
     if (token === variant || (variant.length > 2 && token.startsWith(variant))) return true;
@@ -467,7 +497,7 @@ function homeOrder(items) {
 
 function filter() {
   const rawTerms = normalizeSearch($("#q").value).split(" ").filter(Boolean);
-  const terms = rawTerms.filter(term => !SEARCH_STOP_WORDS.has(term));
+  const terms = rawTerms.filter(term => !SEARCH_STOP_WORDS_NORMALIZED.has(term));
   const q = terms.join(" ");
   const c = $("#cat").value, sub = $("#subcat").value, merchant = $("#storeFilter").value, warranty = $("#warrantyFilter").value, s = $("#sort").value;
   const [subCategory, subName] = sub ? sub.split(" :: ") : ["", ""];
