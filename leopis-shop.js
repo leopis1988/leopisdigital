@@ -33,17 +33,31 @@ const T = {
 };
 
 const CHECKOUT_UI = {
-  en: {buyNow:"Buy now", district:"District", selectDistrict:"Select your district", notes:"Order notes (optional)", reviewOrder:"Review the details in WhatsApp and tap Send. This is an order request; Leopis will confirm it manually.", deliveryFee:"Delivery fee", emptyOrder:"Your cart is empty.", descriptionPending:"Detailed product specifications are not available in this listing. Please confirm the exact item and availability on WhatsApp."},
-  si: {buyNow:"දැන්ම මිලදී ගන්න", district:"දිස්ත්‍රික්කය", selectDistrict:"ඔබේ දිස්ත්‍රික්කය තෝරන්න", notes:"ඇණවුම් සටහන් (විකල්ප)", reviewOrder:"WhatsApp හි විස්තර පරීක්ෂා කර Send ඔබන්න. මෙය ඇණවුම් ඉල්ලීමක් පමණි; Leopis විසින් අතින් තහවුරු කරනු ඇත.", deliveryFee:"බෙදාහැරීමේ ගාස්තුව", emptyOrder:"ඔබේ කරත්තය හිස්ය.", descriptionPending:"මෙම ලැයිස්තුවේ සවිස්තර නිෂ්පාදන තොරතුරු නොමැත. භාණ්ඩය සහ ලබාගත හැකි බව WhatsApp හරහා තහවුරු කරන්න."},
-  ta: {buyNow:"இப்போதே வாங்குங்கள்", district:"மாவட்டம்", selectDistrict:"உங்கள் மாவட்டத்தைத் தேர்ந்தெடுக்கவும்", notes:"ஆர்டர் குறிப்புகள் (விருப்பம்)", reviewOrder:"WhatsApp இல் விவரங்களைச் சரிபார்த்து Send என்பதை அழுத்துங்கள். இது ஆர்டர் கோரிக்கை மட்டுமே; Leopis கைமுறையாக உறுதிப்படுத்தும்.", deliveryFee:"விநியோகக் கட்டணம்", emptyOrder:"உங்கள் வண்டி காலியாக உள்ளது.", descriptionPending:"இந்தப் பட்டியலில் விரிவான தயாரிப்பு விவரங்கள் இல்லை. பொருள் மற்றும் கிடைப்பை WhatsApp இல் உறுதிப்படுத்துங்கள்."}
+  en: {buyNow:"Buy now", district:"District", selectDistrict:"Select your district", notes:"Order notes (optional)", phone:"Mobile number", phoneHint:"Use 07XXXXXXXX or +947XXXXXXXX.", altPhone:"Alternate mobile (optional)", house:"House / building number (optional)", street:"Street / address", city:"City / town", province:"Province (from district)", provincePlaceholder:"Choose a district first", instructions:"Delivery instructions (optional)", customerStep:"Customer", deliveryStep:"Delivery", reviewStep:"Review", customerDetails:"Customer details", deliveryDetails:"Delivery details", reviewTitle:"Review your order request", continue:"Continue", back:"Back", whatsappRequest:"Open WhatsApp request", finalTotal:"Final total", itemsSubtotal:"Items subtotal", codOption:"Cash on delivery (if serviceable)", cod:"COD may be available only for serviceable addresses. Leopis will confirm before accepting your request.", reviewOrder:"Review the details in WhatsApp and tap Send. This is an order request; it is not confirmed until Leopis replies.", requiredError:"Please complete this required field.", phoneError:"Enter a Sri Lankan mobile number, such as 0771234567 or +94771234567.", altPhoneError:"Enter a valid Sri Lankan mobile number, or leave this optional field blank.", whatsappOpened:"WhatsApp opened. Review the request and tap Send; the order is not confirmed until Leopis replies.", popupBlocked:"WhatsApp could not be opened. Allow pop-ups and try again. Your details are still on this form.", openingWhatsApp:"Opening WhatsApp…", deliveryFee:"Delivery fee", emptyOrder:"Your cart is empty.", descriptionPending:"Detailed product specifications are not available in this listing. Please confirm the exact item and availability on WhatsApp."},
+  si: {buyNow:"දැන්ම මිලදී ගන්න", district:"දිස්ත්‍රික්කය", selectDistrict:"ඔබේ දිස්ත්‍රික්කය තෝරන්න", notes:"ඇණවුම් සටහන් (විකල්ප)", phone:"ජංගම දුරකථන අංකය", phoneHint:"ශ්‍රී ලංකා ජංගම: 07XXXXXXXX හෝ +947XXXXXXXX.", altPhone:"විකල්ප ජංගම අංකය (විකල්ප)", house:"නිවස / ගොඩනැගිලි අංකය (විකල්ප)", street:"වීදිය / ලිපිනය", city:"නගරය / ප්‍රදේශය", province:"පළාත (දිස්ත්‍රික්කයෙන්)", provincePlaceholder:"පළමුව දිස්ත්‍රික්කය තෝරන්න", instructions:"බෙදාහැරීමේ උපදෙස් (විකල්ප)", customerStep:"පාරිභෝගිකයා", deliveryStep:"බෙදාහැරීම", reviewStep:"පරීක්ෂා කරන්න", customerDetails:"පාරිභෝගික විස්තර", deliveryDetails:"බෙදාහැරීමේ විස්තර", reviewTitle:"ඔබගේ ඇණවුම් ඉල්ලීම පරීක්ෂා කරන්න", continue:"ඉදිරියට", back:"ආපසු", whatsappRequest:"WhatsApp ඉල්ලීම විවෘත කරන්න", finalTotal:"අවසන් මුළු එකතුව", itemsSubtotal:"භාණ්ඩ එකතුව", codOption:"සේවා කළ හැකි නම් භාණ්ඩ ලැබුණු පසු ගෙවීම", cod:"COD ලබාගත හැක්කේ සේවා කළ හැකි ලිපින සඳහා පමණි. ඔබගේ ඉල්ලීම භාර ගැනීමට පෙර Leopis WhatsApp මගින් තහවුරු කරනු ඇත.", reviewOrder:"WhatsApp හි විස්තර පරීක්ෂා කර Send ඔබන්න. Leopis පිළිතුරු දී තහවුරු කරන තෙක් මෙය ඇණවුම් ඉල්ලීමක් පමණි.", requiredError:"කරුණාකර මෙම අනිවාර්ය තොරතුර පුරවන්න.", phoneError:"0771234567 හෝ +94771234567 වැනි ශ්‍රී ලංකා ජංගම අංකයක් ඇතුළත් කරන්න.", altPhoneError:"වලංගු ශ්‍රී ලංකා ජංගම අංකයක් ඇතුළත් කරන්න, නැතිනම් මෙම විකල්ප කොටුව හිස්ව තබන්න.", whatsappOpened:"WhatsApp විවෘත විය. ඉල්ලීම පරීක්ෂා කර Send ඔබන්න; Leopis පිළිතුරු දී තහවුරු කරන තෙක් ඇණවුම තහවුරු නොවේ.", popupBlocked:"WhatsApp විවෘත කළ නොහැක. Pop-up අවසර දී නැවත උත්සාහ කරන්න. ඔබගේ විස්තර මෙම පෝරමයේ ඇත.", openingWhatsApp:"WhatsApp විවෘතமாகிறது…", deliveryFee:"බෙදාහැරීමේ ගාස්තුව", emptyOrder:"ඔබේ කරත්තය හිස්ය.", descriptionPending:"මෙම ලැයිස්තුවේ සවිස්තර නිෂ්පාදන තොරතුරු නොමැත. භාණ්ඩය සහ ලබාගත හැකි බව WhatsApp හරහා තහවුරු කරන්න."},
+  ta: {buyNow:"இப்போதே வாங்குங்கள்", district:"மாவட்டம்", selectDistrict:"உங்கள் மாவட்டத்தைத் தேர்ந்தெடுக்கவும்", notes:"ஆர்டர் குறிப்புகள் (விருப்பம்)", phone:"கைபேசி எண்", phoneHint:"இலங்கை கைபேசி: 07XXXXXXXX அல்லது +947XXXXXXXX.", altPhone:"மாற்று கைபேசி எண் (விருப்பம்)", house:"வீடு / கட்டிட எண் (விருப்பம்)", street:"தெரு / முகவரி", city:"நகரம் / ஊர்", province:"மாகாணம் (மாவட்டத்திலிருந்து)", provincePlaceholder:"முதலில் மாவட்டத்தைத் தேர்ந்தெடுக்கவும்", instructions:"விநியோகக் குறிப்புகள் (விருப்பம்)", customerStep:"வாடிக்கையாளர்", deliveryStep:"விநியோகம்", reviewStep:"சரிபார்ப்பு", customerDetails:"வாடிக்கையாளர் விவரங்கள்", deliveryDetails:"விநியோக விவரங்கள்", reviewTitle:"உங்கள் ஆர்டர் கோரிக்கையைச் சரிபார்க்கவும்", continue:"தொடரவும்", back:"பின்செல்", whatsappRequest:"WhatsApp கோரிக்கையைத் திறக்கவும்", finalTotal:"இறுதி மொத்தம்", itemsSubtotal:"பொருட்களின் மொத்தம்", codOption:"சேவை கிடைத்தால் பொருள் கிடைக்கும்போது பணம்", cod:"சேவை செய்யக்கூடிய முகவரிகளுக்கு மட்டுமே COD கிடைக்கலாம். உங்கள் கோரிக்கையை ஏற்கும் முன் Leopis WhatsApp இல் உறுதிப்படுத்தும்.", reviewOrder:"WhatsApp இல் விவரங்களைச் சரிபார்த்து Send அழுத்துங்கள். Leopis பதிலளித்து உறுதிப்படுத்தும் வரை இது ஆர்டர் கோரிக்கை மட்டுமே.", requiredError:"இந்த கட்டாயப் புலத்தை நிரப்பவும்.", phoneError:"0771234567 அல்லது +94771234567 போன்ற இலங்கை கைபேசி எண்ணை உள்ளிடுங்கள்.", altPhoneError:"சரியான இலங்கை கைபேசி எண்ணை உள்ளிடுங்கள் அல்லது இந்த விருப்பப் புலத்தை காலியாக விடுங்கள்.", whatsappOpened:"WhatsApp திறக்கப்பட்டது. கோரிக்கையைச் சரிபார்த்து Send அழுத்துங்கள்; Leopis பதிலளிக்கும் வரை ஆர்டர் உறுதி செய்யப்படாது.", popupBlocked:"WhatsApp திறக்க முடியவில்லை. Pop-up அனுமதித்து மீண்டும் முயற்சிக்கவும். விவரங்கள் இந்தப் படிவத்தில் உள்ளன.", openingWhatsApp:"WhatsApp திறக்கப்படுகிறது…", deliveryFee:"விநியோகக் கட்டணம்", emptyOrder:"உங்கள் வண்டி காலியாக உள்ளது.", descriptionPending:"இந்தப் பட்டியலில் விரிவான தயாரிப்பு விவரங்கள் இல்லை. பொருள் மற்றும் கிடைப்பை WhatsApp இல் உறுதிப்படுத்துங்கள்."}
 };
 Object.keys(CHECKOUT_UI).forEach(code => Object.assign(T[code], CHECKOUT_UI[code]));
+T.en.name = "Full name";
+T.si.name = "සම්පූර්ණ නම";
+T.ta.name = "முழுப் பெயர்";
 const ORDER_COPY = {
-  en: {head:"Order request — Leopis Digital", status:"This is a request only. The order is not confirmed until Leopis replies on WhatsApp.", name:"Name", phone:"Contact number", address:"Delivery address", district:"District", payment:"Payment method", notes:"Order notes", details:"Order details", qty:"Quantity", unit:"Unit price", lineTotal:"Line total", subtotal:"Subtotal", delivery:"Delivery fee", discount:"Delivery discount", total:"Grand total", bank:"Bank transfer — please send payment instructions"},
-  si: {head:"ඇණවුම් ඉල්ලීම — Leopis Digital", status:"මෙය ඉල්ලීමක් පමණි. Leopis WhatsApp හරහා පිළිතුරු දී තහවුරු කරන තෙක් ඇණවුම තහවුරු නොවේ.", name:"නම", phone:"දුරකථන අංකය", address:"බෙදාහැරීමේ ලිපිනය", district:"දිස්ත්‍රික්කය", payment:"ගෙවීමේ ක්‍රමය", notes:"ඇණවුම් සටහන්", details:"ඇණවුම් විස්තර", qty:"ප්‍රමාණය", unit:"ඒකක මිල", lineTotal:"පේළි එකතුව", subtotal:"භාණ්ඩ එකතුව", delivery:"බෙදාහැරීමේ ගාස්තුව", discount:"බෙදාහැරීමේ වට්ටම", total:"මුළු එකතුව", bank:"බැංකු මාරු කිරීම — ගෙවීම් උපදෙස් එවන්න"},
-  ta: {head:"ஆர்டர் கோரிக்கை — Leopis Digital", status:"இது ஒரு கோரிக்கை மட்டுமே. Leopis WhatsApp இல் பதிலளித்து உறுதிப்படுத்தும் வரை ஆர்டர் உறுதி செய்யப்படாது.", name:"பெயர்", phone:"தொலைபேசி எண்", address:"விநியோக முகவரி", district:"மாவட்டம்", payment:"கட்டண முறை", notes:"ஆர்டர் குறிப்புகள்", details:"ஆர்டர் விவரங்கள்", qty:"அளவு", unit:"அலகு விலை", lineTotal:"வரி மொத்தம்", subtotal:"பொருட்களின் மொத்தம்", delivery:"விநியோகக் கட்டணம்", discount:"விநியோகத் தள்ளுபடி", total:"மொத்தத் தொகை", bank:"வங்கி பரிமாற்றம் — கட்டண வழிமுறைகளை அனுப்பவும்"}
+  en: {head:"Order request — Leopis Digital", status:"This is a request only. The order is not confirmed until Leopis replies on WhatsApp.", name:"Name", phone:"Contact number", alternate:"Alternate contact", address:"Delivery address", district:"District", province:"Province", payment:"Payment method", notes:"Delivery instructions", details:"Order details", qty:"Quantity", unit:"Unit price", lineTotal:"Line total", subtotal:"Items subtotal", delivery:"Delivery fee", discount:"Delivery discount", total:"Grand total", bank:"Bank transfer — please send payment instructions"},
+  si: {head:"ඇණවුම් ඉල්ලීම — Leopis Digital", status:"මෙය ඉල්ලීමක් පමණි. Leopis WhatsApp හරහා පිළිතුරු දී තහවුරු කරන තෙක් ඇණවුම තහවුරු නොවේ.", name:"නම", phone:"දුරකථන අංකය", alternate:"විකල්ප සම්බන්ධතා අංකය", address:"බෙදාහැරීමේ ලිපිනය", district:"දිස්ත්‍රික්කය", province:"පළාත", payment:"ගෙවීමේ ක්‍රමය", notes:"බෙදාහැරීමේ උපදෙස්", details:"ඇණවුම් විස්තර", qty:"ප්‍රමාණය", unit:"ඒකක මිල", lineTotal:"පේළි එකතුව", subtotal:"භාණ්ඩ එකතුව", delivery:"බෙදාහැරීමේ ගාස්තුව", discount:"බෙදාහැරීමේ වට්ටම", total:"මුළු එකතුව", bank:"බැංකු මාරු කිරීම — ගෙවීම් උපදෙස් එවන්න"},
+  ta: {head:"ஆர்டர் கோரிக்கை — Leopis Digital", status:"இது ஒரு கோரிக்கை மட்டுமே. Leopis WhatsApp இல் பதிலளித்து உறுதிப்படுத்தும் வரை ஆர்டர் உறுதி செய்யப்படாது.", name:"பெயர்", phone:"தொலைபேசி எண்", alternate:"மாற்று தொடர்பு எண்", address:"விநியோக முகவரி", district:"மாவட்டம்", province:"மாகாணம்", payment:"கட்டண முறை", notes:"விநியோகக் குறிப்புகள்", details:"ஆர்டர் விவரங்கள்", qty:"அளவு", unit:"அலகு விலை", lineTotal:"வரி மொத்தம்", subtotal:"பொருட்களின் மொத்தம்", delivery:"விநியோகக் கட்டணம்", discount:"விநியோகத் தள்ளுபடி", total:"மொத்தத் தொகை", bank:"வங்கி பரிமாற்றம் — கட்டண வழிமுறைகளை அனுப்பவும்"}
 };
 const DISTRICTS = ["Ampara","Anuradhapura","Badulla","Batticaloa","Colombo","Galle","Gampaha","Hambantota","Jaffna","Kalutara","Kandy","Kegalle","Kilinochchi","Kurunegala","Mannar","Matale","Matara","Moneragala","Mullaitivu","Nuwara Eliya","Polonnaruwa","Puttalam","Ratnapura","Trincomalee","Vavuniya"];
+const DISTRICT_PROVINCES = {
+  Ampara: "Eastern Province", Batticaloa: "Eastern Province", Trincomalee: "Eastern Province",
+  Anuradhapura: "North Central Province", Polonnaruwa: "North Central Province",
+  Badulla: "Uva Province", Moneragala: "Uva Province",
+  Colombo: "Western Province", Gampaha: "Western Province", Kalutara: "Western Province",
+  Galle: "Southern Province", Hambantota: "Southern Province", Matara: "Southern Province",
+  Jaffna: "Northern Province", Kilinochchi: "Northern Province", Mannar: "Northern Province", Mullaitivu: "Northern Province", Vavuniya: "Northern Province",
+  Kandy: "Central Province", Matale: "Central Province", "Nuwara Eliya": "Central Province",
+  Kegalle: "Sabaragamuwa Province", Ratnapura: "Sabaragamuwa Province",
+  Kurunegala: "North Western Province", Puttalam: "North Western Province"
+};
 
 
 const $ = s => document.querySelector(s);
@@ -352,8 +366,8 @@ css.textContent = ".card .img,.card h3{cursor:pointer}.card h3{min-height:2.7em}
   "#detailDlg .dhead h2{font-size:1.05rem}#detailDlg .pd{flex:1;overflow:auto;padding:0 1rem 1rem;display:grid;gap:.7rem;align-content:start}" +
   ".pd-img{aspect-ratio:1;border-radius:14px;overflow:hidden;background:#eef1f6}.pd-img img{width:100%;height:100%;object-fit:cover}" +
   ".card small.code{font-size:.7rem;word-break:break-all;color:#333;user-select:all}.was{color:#888;font-weight:500;font-size:.8em}.off{white-space:nowrap;display:inline-block;margin-top:.2rem;background:#b54708;color:#fff;border-radius:5px;padding:.05rem .35rem;font-size:.72rem;font-weight:800}" +
-  "#flash{max-width:1200px;margin:1rem auto;padding:1rem 1.2rem;border-radius:16px;color:#fff;background:linear-gradient(110deg,#1049b5,#d66b08);display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}#flash h2{margin:0;font-size:1.4rem}#flash p{margin:.2rem 0 0;font-size:.9rem}" +
-  "#flash .cd{font-weight:800;font-size:1.3rem;letter-spacing:.03em;background:rgba(0,0,0,.25);padding:.3rem .7rem;border-radius:10px}#flash button{border:0;border-radius:10px;padding:.7rem 1.1rem;font-weight:800;cursor:pointer;background:#fff;color:#0d327f}" +
+  "#flash{max-width:1320px;margin:.7rem auto .4rem;padding:.9rem clamp(1rem,4vw,4rem);border-radius:18px;color:var(--text);background:#fff;border:1px solid var(--line-soft);display:block}#flash h2{margin:0;font-size:1.3rem;color:var(--ink)}#flash p{margin:.2rem 0 0;font-size:.85rem;color:var(--muted)}" +
+  "#flash button{min-height:44px;border:0;border-radius:12px;padding:.6rem 1rem;font-weight:800;cursor:pointer;background:var(--orange);color:#241306}" +
   ".wty{font-size:.78rem;font-weight:700;color:#0b6b3a;background:#e8f7ee;border-radius:6px;padding:.25rem .5rem;margin:.2rem 0;display:inline-block}.pd-desc{white-space:pre-line}" +
   ".pd-price{font-size:1.5rem;font-weight:800;color:var(--red)}.pd-desc{margin:0;line-height:1.6}" +
   ".wa-big{display:block;text-align:center;text-decoration:none;padding:.85rem;border-radius:10px;background:var(--wa);color:#06220f;font-weight:800}";
@@ -432,7 +446,7 @@ function applyLang() {
   warranty.replaceChildren(new Option(t("anyWarranty"), ""), new Option(t("withWarranty"), "listed"), new Option(t("noWarranty"), "none"), new Option(t("noWarrantyInfo"), "missing"));
   warranty.value = warrantyValue;
   populateSubcategoryOptions();
-  buildCatNav(); render(); renderCart(); buildRows(); updatePaymentNote();
+  buildCatNav(); render(); renderCart(); buildRows(); updatePaymentNote(); updateProvinceField(); updateCheckoutStep(checkoutStep);
 }
 
 function subcategoryKey(product) { return product.category + " :: " + (product.subcategory || "Other"); }
@@ -586,6 +600,15 @@ function buyNow(id) {
 }
 function renderCart() {
   const box = $("#cartItems"); box.replaceChildren();
+  // applyLang() runs once before the asynchronous catalog request resolves.
+  // Keep the persisted cart intact until product IDs can be checked against byId.
+  if (!products.length && Object.keys(cart).length) {
+    $("#cartCount").textContent = Object.values(cart).reduce((sum, qty) => sum + Number(qty || 0), 0);
+    $("#checkout").hidden = true;
+    document.querySelector("#cartDlg .total").hidden = true;
+    $("#cartToast").hidden = true;
+    return;
+  }
   let sub = 0, count = 0, validIds = [];
   Object.keys(cart).forEach(id => { if (!byId[id]) delete cart[id]; });
   Object.entries(cart).forEach(([id, qty]) => {
@@ -615,9 +638,12 @@ function renderCart() {
     if (dl.off) line(t("ddisc"), "− " + money(dl.off), "disc");
     box.append(sum);
   }
+  renderReviewSummary(validIds, sub, dl);
+  $("#checkout").hidden = !count;
+  document.querySelector("#cartDlg .total").hidden = !count;
   $("#cartTotal").textContent = money(sub + dl.pay);
   $("#cartCount").textContent = count;
-  $("#order").disabled = !count;
+  $("#order").disabled = !count || orderOpening;
   const toast = $("#cartToast");
   if (toast) {
     toast.hidden = !count;
@@ -626,21 +652,96 @@ function renderCart() {
   }
 }
 
+let checkoutStep = 0, orderOpening = false;
+function setFieldError(id, message) {
+  const field = $("#" + id), error = $("#" + id + "Error");
+  if (error) error.textContent = message || "";
+  if (field) { if (message) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid"); }
+}
+function clearCheckoutErrors() { ["cName","cPhone","cAltPhone","cAddr","cCity","cDistrict"].forEach(id => setFieldError(id, "")); }
+function normalizeLKMobile(value) {
+  const raw = String(value || "").trim();
+  if (!raw || !/^[+\d\s().-]+$/.test(raw) || (raw.includes("+") && (!raw.startsWith("+") || raw.indexOf("+") !== raw.lastIndexOf("+")))) return "";
+  const digits = raw.replace(/\D/g, "");
+  if (/^07\d{8}$/.test(digits)) return "94" + digits.slice(1);
+  if (/^7\d{8}$/.test(digits)) return "94" + digits;
+  if (/^947\d{8}$/.test(digits)) return digits;
+  if (/^00947\d{8}$/.test(digits)) return digits.slice(2);
+  return "";
+}
+function updateProvinceField() {
+  const field = $("#cProvince"), district = $("#cDistrict")?.value;
+  if (!field) return;
+  field.value = DISTRICT_PROVINCES[district] || "";
+  field.placeholder = t("provincePlaceholder");
+}
+function updateCheckoutStep(index, moveFocus = false) {
+  checkoutStep = Math.max(0, Math.min(2, index));
+  document.querySelectorAll(".checkout-step").forEach((panel, i) => { panel.hidden = i !== checkoutStep; });
+  document.querySelectorAll("#checkoutProgress li").forEach((item, i) => {
+    if (i === checkoutStep) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
+    item.classList.toggle("is-complete", i < checkoutStep);
+  });
+  $("#checkoutBack").hidden = checkoutStep === 0;
+  $("#checkoutNext").hidden = checkoutStep === 2;
+  $("#order").hidden = checkoutStep !== 2;
+  if (moveFocus) {
+    $("#checkout").scrollTop = 0;
+    const target = document.querySelector(`.checkout-step[data-checkout-step="${checkoutStep}"] input:not([readonly]), .checkout-step[data-checkout-step="${checkoutStep}"] textarea, .checkout-step[data-checkout-step="${checkoutStep}"] select`);
+    (target || document.querySelector(`.checkout-step[data-checkout-step="${checkoutStep}"] h3`))?.focus();
+  }
+}
+function validateCheckoutStep(step) {
+  clearCheckoutErrors();
+  const fail = (id, message) => { setFieldError(id, message); $("#" + id)?.focus(); return false; };
+  if (step === 0) {
+    if (!$("#cName").value.trim()) return fail("cName", t("requiredError"));
+    if (!normalizeLKMobile($("#cPhone").value)) return fail("cPhone", t("phoneError"));
+    const alt = $("#cAltPhone").value.trim();
+    if (alt && !normalizeLKMobile(alt)) return fail("cAltPhone", t("altPhoneError"));
+  }
+  if (step === 1) {
+    if (!$("#cAddr").value.trim()) return fail("cAddr", t("requiredError"));
+    if (!$("#cCity").value.trim()) return fail("cCity", t("requiredError"));
+    if (!$("#cDistrict").value) return fail("cDistrict", t("requiredError"));
+  }
+  return true;
+}
+function setCheckoutStatus(message, kind = "info") {
+  const status = $("#checkoutStatus"); if (!status) return;
+  status.hidden = !message; status.textContent = message || ""; status.className = "checkout-status " + kind;
+}
+function renderReviewSummary(ids, subtotal, delivery) {
+  const box = $("#reviewSummary"), totals = $("#reviewTotals");
+  if (!box || !totals) return;
+  box.replaceChildren(); totals.replaceChildren();
+  ids.forEach(id => {
+    const p = byId[id], qty = Number(cart[id]); if (!p) return;
+    const row = el("div", "review-line"), photo = imgEl(p), details = el("div", "review-product"), amounts = el("div", "review-amounts");
+    photo.className = "review-thumb"; photo.alt = pname(p);
+    details.append(el("strong", "", pname(p)), el("small", "", t("code") + ": " + p.id), el("small", "", t("qty") + ": " + qty + " · " + t("unit") + ": " + money(pr(p))));
+    amounts.append(el("b", "", money(pr(p) * qty)));
+    row.append(photo, details, amounts); box.append(row);
+  });
+  const line = (label, value, cls = "") => { const row = el("div", "review-total-line " + cls); row.append(el("span", "", label), el("b", "", value)); totals.append(row); };
+  line(t("itemsSubtotal"), money(subtotal));
+  line(t("deliveryFee"), money(delivery.fee));
+  if (delivery.off) line(t("ddisc"), "− " + money(delivery.off), "is-discount");
+  line(t("finalTotal"), money(subtotal + delivery.pay), "is-total");
+}
 function updatePaymentNote() {
   const note = $("#paymentNote"), method = $("#paymentMethod");
   if (note && method) note.textContent = method.value === "bank" ? t("bankNote") : t("cod");
 }
 
 function sendOrder() {
-  const form = $("#checkout");
-  if (!form.reportValidity()) return;
-  const name = $("#cName").value.trim(), phone = $("#cPhone").value.trim(), addr = $("#cAddr").value.trim();
-  const district = $("#cDistrict").value, notes = $("#cNotes").value.trim();
-  const phoneDigits = phone.replace(/\D/g, "");
-  if (phoneDigits.length < 9 || phoneDigits.length > 15) {
-    alert(lang === "si" ? "කරුණාකර වලංගු ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න." : lang === "ta" ? "சரியான கைபேசி எண்ணை உள்ளிடவும்." : "Please enter a valid mobile number.");
-    $("#cPhone").focus(); return;
-  }
+  if (orderOpening) return;
+  for (const step of [0, 1]) if (!validateCheckoutStep(step)) { updateCheckoutStep(step, true); return; }
+  const name = $("#cName").value.trim(), phone = "+" + normalizeLKMobile($("#cPhone").value);
+  const altInput = $("#cAltPhone").value.trim(), alternate = altInput ? "+" + normalizeLKMobile(altInput) : "";
+  const house = $("#cHouse").value.trim(), street = $("#cAddr").value.trim(), city = $("#cCity").value.trim();
+  const addr = [house, street, city].filter(Boolean).join(", ");
+  const district = $("#cDistrict").value, province = DISTRICT_PROVINCES[district] || "", notes = $("#cNotes").value.trim();
   const ids = Object.keys(cart).filter(id => byId[id] && Number(cart[id]) > 0);
   if (!ids.length) { alert(t("emptyOrder")); return; }
   const copy = ORDER_COPY[lang] || ORDER_COPY.en;
@@ -653,11 +754,16 @@ function sendOrder() {
   if (dl.n < 1 || dl.n > 5) { alert("We could not calculate the delivery fee. Please contact Leopis on WhatsApp."); return; }
   const method = $("#paymentMethod").value;
   const paymentLine = method === "bank" ? copy.bank : t("codOption");
-  const msg = [copy.head, copy.status, "", copy.name + ": " + name, copy.phone + ": " + phone, copy.address + ": " + addr, copy.district + ": " + district,
+  const msg = [copy.head, copy.status, "", copy.name + ": " + name, copy.phone + ": " + phone, ...(alternate ? [copy.alternate + ": " + alternate] : []), copy.address + ": " + addr, copy.district + ": " + district, copy.province + ": " + province,
     copy.payment + ": " + paymentLine, ...(notes ? [copy.notes + ": " + notes] : []), "", copy.details + ":", ...lines, "",
-    copy.subtotal + ": " + money(sub), copy.delivery + ": " + money(dl.fee), ...(dl.off ? [copy.discount + ": -" + money(dl.off)] : []), copy.total + ": " + money(sub + dl.pay), "",
-    copy.status].join("\n");
-  window.open(waUrl(msg), "_blank", "noopener");
+    copy.subtotal + ": " + money(sub), copy.delivery + ": " + money(dl.fee), ...(dl.off ? [copy.discount + ": -" + money(dl.off)] : []), copy.total + ": " + money(sub + dl.pay)].join("\n");
+  let opened = null;
+  try { opened = window.open(waUrl(msg), "_blank"); } catch (e) {}
+  if (!opened) { setCheckoutStatus(t("popupBlocked"), "is-error"); return; }
+  try { opened.opener = null; } catch (e) {}
+  orderOpening = true; $("#order").disabled = true; $("#order").setAttribute("aria-busy", "true");
+  $("#order").textContent = t("openingWhatsApp"); setCheckoutStatus(t("whatsappOpened"), "is-success");
+  setTimeout(() => { orderOpening = false; $("#order").disabled = !Object.keys(cart).length; $("#order").removeAttribute("aria-busy"); $("#order").textContent = t("whatsappRequest"); }, 2500);
 }
 
 const SUPABASE_URL = "https://efnpwdugjmjzqdkgdawa.supabase.co";
@@ -761,7 +867,13 @@ $("#cartDlg").addEventListener("click", e => { if (e.target.id === "cartDlg") e.
 $("#toastViewCart").onclick = () => showCartDialog();
 $("#toastCheckout").onclick = () => showCartDialog(true);
 $("#order").onclick = sendOrder;
+$("#checkoutNext").onclick = () => { if (!validateCheckoutStep(checkoutStep)) return; setCheckoutStatus(""); updateCheckoutStep(checkoutStep + 1, true); };
+$("#checkoutBack").onclick = () => { setCheckoutStatus(""); updateCheckoutStep(checkoutStep - 1, true); };
 $("#paymentMethod").onchange = updatePaymentNote;
+$("#cDistrict").addEventListener("change", updateProvinceField);
+["cName","cPhone","cAltPhone","cAddr","cCity","cDistrict"].forEach(id => $("#" + id).addEventListener("input", () => setFieldError(id, "")));
+["cDistrict"].forEach(id => $("#" + id).addEventListener("change", () => setFieldError(id, "")));
+updateCheckoutStep(0);
 document.addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) goCat(b.dataset.cat); const dl = e.target.closest("[data-deals]"); if (dl) { $("#cat").value = ""; clearOnly = true; filter(); buildCatNav(); $("#shop").scrollIntoView({behavior: "smooth"}); } });
 $("#waLink").href = waUrl("Hi Leopis");
 
@@ -798,20 +910,18 @@ const FAQ = {
   ]
 };
 const FL = {
-  en: {t: "Leopis Special Promotions", s: "Special prices on selected products", e: "", b: "Shop special promotions", a: "Show all products", r: "Customer rating", faq: "Frequently Asked Questions"},
-  si: {t: "Leopis විශේෂ දීමනා", s: "තෝරාගත් භාණ්ඩ සඳහා විශේෂ මිල", e: "", b: "විශේෂ දීමනා බලන්න", a: "සියලුම නිෂ්පාදන", r: "පාරිභෝගික ශ්‍රේණිගත කිරීම", faq: "නිතර ඇසෙන ප්‍රශ්න"},
-  ta: {t: "Leopis சிறப்பு சலுகைகள்", s: "தேர்ந்தெடுக்கப்பட்ட பொருட்களுக்கு சிறப்பு விலை", e: "", b: "சிறப்பு சலுகைகளைப் பார்க்க", a: "அனைத்து பொருட்கள்", r: "வாடிக்கையாளர் மதிப்பீடு", faq: "அடிக்கடி கேட்கப்படும் கேள்விகள்"}
+  en: {t: "Fresh Deals", s: "Catalog items with a recorded markdown; current and previous prices shown.", e: "", b: "Shop Fresh Deals", a: "Show all products", r: "Customer rating", faq: "Frequently Asked Questions"},
+  si: {t: "නව විශේෂ මිල ගණන්", s: "සටහන් කළ වට්ටමක් ඇති නිෂ්පාදන පමණි; වත්මන් සහ පෙර මිල පෙන්වයි.", e: "", b: "විශේෂ මිල බලන්න", a: "සියලුම නිෂ්පාදන", r: "පාරිභෝගික ශ්‍රේණිගත කිරීම", faq: "නිතර ඇසෙන ප්‍රශ්න"},
+  ta: {t: "புதிய சிறப்பு விலைகள்", s: "பதிவுசெய்யப்பட்ட தள்ளுபடி உள்ள பொருட்கள் மட்டும்; தற்போதைய மற்றும் முந்தைய விலை காட்டப்படும்.", e: "", b: "சிறப்பு விலைகளைப் பார்க்க", a: "அனைத்து பொருட்கள்", r: "வாடிக்கையாளர் மதிப்பீடு", faq: "அடிக்கடி கேட்கப்படும் கேள்விகள்"}
 };
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fcss = document.createElement("style");
-fcss.textContent = "#flash{display:block}.fhead{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}" +
-  ".fstrip{overflow:hidden;margin-top:.9rem}.ftrack{display:flex;gap:.7rem;width:max-content;animation:fscroll 55s linear infinite}.fstrip:hover .ftrack,.fstrip:active .ftrack{animation-play-state:paused}" +
-  "@keyframes fscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}" +
-  ".fm{width:140px;flex:none;background:#fff;color:#0d327f;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}" +
-  ".fmi{aspect-ratio:1;background:#eef1f6}.fmi img{width:100%;height:100%;object-fit:cover;display:block}" +
+  fcss.textContent = "#flash:not([hidden]){display:block}#flash[hidden]{display:none!important}.fhead{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}" +
+  ".fstrip{overflow-x:auto;margin-top:.7rem;overscroll-behavior-x:contain;scroll-snap-type:x mandatory}.ftrack{display:flex;gap:.65rem;width:max-content;animation:none}" +
+  ".fm{width:168px;flex:none;background:#fff;color:#0d327f;border:1px solid #e1e7f0;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;font:inherit}" +
+  ".fmi{aspect-ratio:1;background:#f6f8fc}.fmi img{width:100%;height:100%;object-fit:contain;padding:.45rem;display:block}" +
   ".fmn{font-size:.78rem;font-weight:600;padding:.4rem .5rem 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}" +
   ".fmp{font-size:.82rem;font-weight:800;color:#b54708;padding:.2rem .5rem .5rem}" +
-  "@media (prefers-reduced-motion:reduce){.fstrip{overflow-x:auto}.ftrack{animation:none}}" +
+  ".fm:focus-visible{outline:3px solid #f5a623;outline-offset:2px}" +
   "#rating{max-width:1200px;margin:.6rem auto;padding:0 1rem;font-weight:700;color:#0d327f}" +
   "#faq{max-width:900px;margin:2rem auto;padding:0 1rem}#faq h2{margin:0 0 .8rem}#faq details{background:#fff;border:1px solid #e3e7ef;border-radius:12px;padding:.8rem 1rem;margin-bottom:.6rem}" +
   "#faq summary{font-weight:700;cursor:pointer}#faq details p{margin:.6rem 0 0;line-height:1.6;color:#444}";
@@ -827,26 +937,34 @@ function buildRows() {
   const newSection = $("#new-section"); if (newSection) newSection.hidden = !rowPick.n.length;
   [["#newArrivals", rowPick.n], ["#trending", rowPick.t]].forEach(([sel, list]) => { const b = $(sel); if (b) { b.replaceChildren(); list.forEach(p => b.append(miniCard(p))); } });
 }
-function miniCard(p) {
+function miniCard(p, eager = false) {
   const c = el("div", "fm"), im = el("div", "fmi");
-  im.append(imgEl(p)); c.onclick = () => openDetail(p);
+  const image = imgEl(p); if (eager) image.loading = "eager";
+  im.append(image); c.setAttribute("role", "button"); c.tabIndex = 0; c.setAttribute("aria-label", pname(p) + " — " + money(pr(p)));
+  c.onclick = () => openDetail(p);
+  c.onkeydown = event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(p); } };
   c.append(im, el("div", "fmn", pname(p)), priceEl(p, "fmp"));
   return c;
 }
 function buildFlash(full) {
   let box = $("#flash");
   const f = FL[lang] || FL.en;
-  if (!box) { box = document.createElement("section"); box.id = "flash"; $("#shop").before(box); full = true; }
+  if (!box) { box = document.createElement("section"); box.id = "flash"; box.className = "fresh-deals"; $(".hero").after(box); full = true; }
   if (full) {
-    if (!flashPick.length && products.length) flashPick = shuffle(products.filter(isFlash)).slice(0, 16);
-    const txt = el("div"); txt.append(el("h2", "", "🔥 " + f.t), el("p", "", f.s));
+    flashPick = catalogOrder.filter(isFlash).slice(0, 12);
+    if (!flashPick.length) { box.hidden = true; box.removeAttribute("aria-labelledby"); box.replaceChildren(); return; }
+    box.hidden = false;
+    const txt = el("div"), heading = el("h2", "", "🔥 " + f.t); heading.id = "freshDealsHeading";
+    txt.append(heading, el("p", "", f.s));
     const btn = el("button", "", flashOnly ? f.a : f.b);
-    btn.onclick = () => { flashOnly = !flashOnly; filter(); buildFlash(true); $("#shop").scrollIntoView({behavior: "smooth"}); };
+    btn.type = "button"; btn.className = "fresh-deals-cta";
+    btn.onclick = () => { flashOnly = !flashOnly; filter(); buildFlash(true); const target = $("#shop"); if (target) window.scrollTo({top: target.getBoundingClientRect().top + window.scrollY, behavior: "smooth"}); };
     const head = el("div", "fhead"); head.append(txt, btn);
     box.replaceChildren(head);
     if (flashPick.length) {
       const track = el("div", "ftrack"), strip = el("div", "fstrip");
-      [...flashPick, ...flashPick].forEach(p => track.append(miniCard(p)));
+      strip.setAttribute("aria-label", f.s); strip.tabIndex = 0;
+      flashPick.forEach((p, index) => track.append(miniCard(p, index < 4)));
       strip.append(track); box.append(strip);
     }
   }

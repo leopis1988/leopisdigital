@@ -134,6 +134,8 @@
   </div>
 </section>
 
+<section id="flash" class="fresh-deals" aria-labelledby="freshDealsHeading"></section>
+
 <section class="features">
   <div>🚚 <b>Check delivery serviceability on WhatsApp</b></div>
   <div>💵 <b>Cash on Delivery for Serviceable Addresses</b></div>
@@ -282,29 +284,55 @@
   <div class="pd" id="dBody"></div>
 </dialog>
 
-<dialog id="cartDlg">
-  <div class="dhead"><h2 data-t="cart">Cart</h2><button id="closeCart" aria-label="Close">✕</button></div>
-  <div id="cartItems"></div>
-  <div class="total"><span data-t="total">Total</span><b id="cartTotal"></b></div>
+<dialog id="cartDlg" aria-labelledby="cartHeading">
+  <div class="dhead"><h2 id="cartHeading" data-t="cart">Cart</h2><button id="closeCart" aria-label="Close">✕</button></div>
+  <div id="cartItems" aria-live="polite"></div>
+  <div class="total"><span data-t="finalTotal">Final total</span><b id="cartTotal"></b></div>
   <form id="checkout" novalidate>
-    <label for="cName" data-t="name">Your name</label>
-    <input id="cName" data-ph="name" placeholder="Your name" autocomplete="name" required maxlength="100">
-    <label for="cPhone" data-t="phone">Mobile number</label>
-    <input id="cPhone" data-ph="phone" placeholder="Phone number" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30">
-    <label for="cAddr" data-t="address">Delivery address</label>
-    <textarea id="cAddr" data-ph="address" placeholder="Delivery address" rows="3" autocomplete="street-address" required maxlength="500"></textarea>
-    <label for="cDistrict" data-t="district">District</label>
-    <select id="cDistrict" required aria-label="District"><option value="">Select your district</option></select>
-    <label for="cNotes" data-t="notes">Order notes (optional)</label>
-    <textarea id="cNotes" data-ph="notes" placeholder="Order notes (optional)" rows="2" maxlength="500"></textarea>
-    <label for="paymentMethod" data-t="payment">Payment method</label>
-    <select id="paymentMethod">
-      <option value="cod" data-t="codOption">Cash on delivery</option>
-      <option value="bank" data-t="bankOption">Bank transfer</option>
-    </select>
-    <p id="paymentNote" class="note" data-t="cod">Cash on delivery</p>
-    <p class="note" data-t="reviewOrder">Review the details in WhatsApp and tap Send. This is an order request; Leopis will confirm it manually.</p>
-    <button id="order" class="wa" type="button" data-t="order">Order via WhatsApp</button>
+    <ol id="checkoutProgress" class="checkout-progress" aria-label="Checkout progress">
+      <li aria-current="step"><span>1</span><b data-t="customerStep">Customer</b></li>
+      <li><span>2</span><b data-t="deliveryStep">Delivery</b></li>
+      <li><span>3</span><b data-t="reviewStep">Review</b></li>
+    </ol>
+
+    <section class="checkout-step" data-checkout-step="0" aria-labelledby="customerStepTitle">
+      <h3 id="customerStepTitle" data-t="customerDetails">Customer details</h3>
+      <div class="checkout-fields">
+        <div class="checkout-field"><label for="cName" data-t="name">Full name</label><input id="cName" data-ph="name" placeholder="Full name" autocomplete="name" required maxlength="100" aria-describedby="cNameError"><small id="cNameError" class="field-error" aria-live="polite"></small></div>
+        <div class="checkout-field"><label for="cPhone" data-t="phone">Mobile number</label><input id="cPhone" data-ph="phone" placeholder="Mobile number" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-describedby="cPhoneHint cPhoneError"><small id="cPhoneHint" class="field-hint" data-t="phoneHint">Sri Lankan mobile: 07XXXXXXXX or +947XXXXXXXX</small><small id="cPhoneError" class="field-error" aria-live="polite"></small></div>
+        <div class="checkout-field"><label for="cAltPhone" data-t="altPhone">Alternate mobile (optional)</label><input id="cAltPhone" data-ph="altPhone" placeholder="Alternate mobile (optional)" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="30" aria-describedby="cAltPhoneError"><small id="cAltPhoneError" class="field-error" aria-live="polite"></small></div>
+      </div>
+    </section>
+
+    <section class="checkout-step" data-checkout-step="1" aria-labelledby="deliveryStepTitle" hidden>
+      <h3 id="deliveryStepTitle" data-t="deliveryDetails">Delivery details</h3>
+      <div class="checkout-fields">
+        <div class="checkout-field"><label for="cHouse" data-t="house">House / building number (optional)</label><input id="cHouse" data-ph="house" placeholder="House / building number (optional)" autocomplete="address-line1" maxlength="100"></div>
+        <div class="checkout-field"><label for="cAddr" data-t="street">Street / address</label><textarea id="cAddr" data-ph="street" placeholder="Street / address" rows="2" autocomplete="street-address" required maxlength="300" aria-describedby="cAddrError"></textarea><small id="cAddrError" class="field-error" aria-live="polite"></small></div>
+        <div class="checkout-field"><label for="cCity" data-t="city">City / town</label><input id="cCity" data-ph="city" placeholder="City / town" autocomplete="address-level2" required maxlength="100" aria-describedby="cCityError"><small id="cCityError" class="field-error" aria-live="polite"></small></div>
+        <div class="checkout-field"><label for="cDistrict" data-t="district">District</label><select id="cDistrict" required aria-label="District" aria-describedby="cDistrictError"><option value="">Select your district</option></select><small id="cDistrictError" class="field-error" aria-live="polite"></small></div>
+        <div class="checkout-field"><label for="cProvince" data-t="province">Province (from district)</label><input id="cProvince" data-ph="province" placeholder="Choose a district first" readonly aria-readonly="true"></div>
+        <div class="checkout-field"><label for="cNotes" data-t="instructions">Delivery instructions (optional)</label><textarea id="cNotes" data-ph="instructions" placeholder="Delivery instructions (optional)" rows="2" maxlength="300"></textarea></div>
+      </div>
+    </section>
+
+    <section class="checkout-step" data-checkout-step="2" aria-labelledby="reviewStepTitle" hidden>
+      <h3 id="reviewStepTitle" data-t="reviewTitle">Review your order request</h3>
+      <div id="reviewSummary" class="review-summary" aria-live="polite"></div>
+      <div id="reviewTotals" class="review-totals"></div>
+      <div class="checkout-field payment-review"><label for="paymentMethod" data-t="payment">Payment method</label>
+        <select id="paymentMethod"><option value="cod" data-t="codOption">Cash on delivery (if serviceable)</option><option value="bank" data-t="bankOption">Bank transfer</option></select>
+      </div>
+      <p id="paymentNote" class="note serviceability-copy" data-t="cod">COD may be available for serviceable addresses; Leopis confirms this on WhatsApp.</p>
+      <p class="note" data-t="reviewOrder">Review the details in WhatsApp and tap Send. This is an order request; Leopis will confirm it manually.</p>
+      <div id="checkoutStatus" class="checkout-status" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <div class="checkout-actions">
+      <button id="checkoutBack" type="button" data-t="back" hidden>Back</button>
+      <button id="checkoutNext" type="button" class="checkout-continue" data-t="continue">Continue</button>
+      <button id="order" class="wa" type="button" data-t="whatsappRequest" hidden>Open WhatsApp request</button>
+    </div>
   </form>
 </dialog>
 
