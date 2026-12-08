@@ -109,15 +109,28 @@
 
 <nav id="catNav" class="catnav"></nav>
 
+<nav class="quick-nav" aria-label="Primary shopping links">
+  <a href="#shop">Shop all</a>
+  <button type="button" data-cat="New Arrivals">New arrivals</button>
+  <button type="button" data-cat="Trending">Best deals</button>
+  <a href="#category-spotlight">Categories</a>
+  <a class="quick-whatsapp" href="https://wa.me/94783366466" target="_blank" rel="noopener">WhatsApp us</a>
+</nav>
+
 <section class="hero">
   <div class="banner main">
-    <h1>Sri Lanka Shopping Online</h1>
-    <p>Shop selected items online with cash on delivery, easy returns on eligible products, and warranty support where confirmed.</p>
-    <button class="cta" data-cat="New Arrivals">Shop New Arrivals →</button>
+    <span class="hero-kicker">LEOPIS DIGITAL · SRI LANKA</span>
+    <h1>Discover More.<br><em>Shop Smarter.</em><br>Live Better.</h1>
+    <p>Your destination for quality products and amazing deals in Sri Lanka.</p>
+    <div class="hero-actions">
+      <button class="cta" data-cat="New Arrivals">Shop now <span aria-hidden="true">→</span></button>
+      <button class="hero-secondary" data-cat="Trending">Explore best deals</button>
+    </div>
+    <div class="hero-note"><span aria-hidden="true">✓</span> COD for serviceable addresses · WhatsApp support</div>
   </div>
   <div class="side">
-    <button class="banner tile t1" data-cat="Trending"><span>🔥 Trending Now</span></button>
-    <button class="banner tile t2" data-cat="Home Appliances"><span>Home Appliances</span></button>
+    <button class="banner tile t1" data-cat="Trending"><span class="tile-eyebrow">CURATED FOR YOU</span><strong>Trending now</strong><small>Popular picks customers are viewing</small><span class="tile-arrow" aria-hidden="true">↗</span></button>
+    <button class="banner tile t2" data-cat="Home Appliances"><span class="tile-eyebrow">SHOP BY NEED</span><strong>Home essentials</strong><small>Practical finds for every room</small><span class="tile-arrow" aria-hidden="true">↗</span></button>
   </div>
 </section>
 
@@ -126,6 +139,21 @@
   <div>💵 <b>Cash on Delivery for Serviceable Addresses</b></div>
   <div>↩️ <b>Easy Returns on Selected Items</b></div>
   <div>🛡️ <b>Warranty on Selected Items</b></div>
+</section>
+
+<section class="category-spotlight" id="category-spotlight" aria-labelledby="category-spotlight-title">
+  <div class="spotlight-heading">
+    <div><span class="section-eyebrow">SHOP WITH PURPOSE</span><h2 id="category-spotlight-title">Find something you’ll love</h2></div>
+    <a href="#shop" class="text-link">Browse all categories <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="category-cards">
+    <button type="button" data-cat="Electronics &amp; Gadgets"><span class="category-icon">⌁</span><strong>Electronics &amp; Gadgets</strong><small>Smart everyday tech</small></button>
+    <button type="button" data-cat="Kitchen &amp; Dining"><span class="category-icon">◒</span><strong>Kitchen &amp; Dining</strong><small>Make daily life easier</small></button>
+    <button type="button" data-cat="Phone Accessories"><span class="category-icon">▣</span><strong>Phone Accessories</strong><small>Power, protect, connect</small></button>
+    <button type="button" data-cat="Health &amp; Beauty"><span class="category-icon">✦</span><strong>Health &amp; Beauty</strong><small>Care made simple</small></button>
+    <button type="button" data-cat="Fashion &amp; Travel"><span class="category-icon">◇</span><strong>Fashion &amp; Travel</strong><small>Ready for your next move</small></button>
+    <button type="button" data-cat="Kids &amp; Toys"><span class="category-icon">✧</span><strong>Kids &amp; Toys</strong><small>Fun finds for little ones</small></button>
+  </div>
 </section>
 
 <section class="social-proof" aria-labelledby="social-proof-title">
@@ -168,7 +196,7 @@
     </div>
   </div>
       </section>
-      <section class="section" id="new-section">
+      <section class="section section-featured" id="new-section">
   <div class="section-head">
     <h2>🆕 New Arrivals</h2>
     <button class="link" data-cat="New Arrivals">See all →</button>
@@ -176,7 +204,7 @@
   <div class="row-scroll" id="newArrivals"></div>
 </section>
 
-<section class="section" id="trend-section">
+<section class="section section-featured" id="trend-section">
   <div class="section-head">
     <h2>🔥 Trending Now</h2>
     <button class="link" data-cat="Trending">See all →</button>
@@ -216,8 +244,7 @@
 </details>
 
 <div id="leopis-custom-products" class="section"></div>
-<h2 class="title" id="shop">Browse Products</h2>
-<p class="browse-help">Choose a category first; matching subcategories will then be available.</p>
+<div class="catalog-heading"><span class="section-eyebrow">THE LEOPIS EDIT</span><h2 class="title" id="shop">Browse products</h2><p class="browse-help">Choose a category and discover practical, beautiful finds for everyday life.</p></div>
 <div class="bar">
   <label class="filter-field"><span data-t="categoryLabel">Category</span><select id="cat" aria-label="Category"></select></label>
   <label class="filter-field"><span data-t="subcategoryLabel">Subcategory</span><select id="subcat" aria-label="Subcategory"></select></label>
