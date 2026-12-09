@@ -685,15 +685,33 @@ footer a { color: #ffd09e; }
 .pager { padding-block: 1rem; }
 footer { margin-top: 1.25rem; padding-block: 1.5rem; }
 
-#flash.fresh-deals { max-width: 1320px; margin: .65rem auto .2rem; padding: .75rem clamp(1rem, 4vw, 4rem); border-radius: 16px; }
-#flash.fresh-deals .fhead { gap: .65rem; }
-#flash.fresh-deals h2 { font-size: 1.2rem; letter-spacing: -.025em; }
-#flash.fresh-deals p { font-size: .8rem; line-height: 1.4; }
-#flash.fresh-deals .fresh-deals-cta { min-height: 44px; padding: .55rem .9rem; }
-#flash.fresh-deals .fstrip { margin-top: .55rem; padding: 2px 2px .35rem; scrollbar-width: thin; }
+#flash.fresh-deals { max-width: 1320px; margin: .65rem auto .2rem; padding: .35rem clamp(1rem, 4vw, 4rem) .5rem; border-radius: 16px; }
+#flash.fresh-deals .fhead { position: relative; display: flex; align-items: center; gap: .7rem; min-height: 48px; padding: 0 .55rem 0 .9rem; overflow: hidden; border: 1px solid rgba(245,166,35,.28); border-radius: 12px; background: linear-gradient(105deg, #0d327f 0%, #1558ca 54%, #102b66 100%); box-shadow: 0 5px 16px rgba(13,50,127,.13); }
+#flash.fresh-deals .fhead::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(180deg, #ffe5a1, #f5a623); }
+#flash.fresh-deals .flash-a11y { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+#flash.fresh-deals .announcement-window { flex: 1 1 auto; min-width: 0; overflow: hidden; color: #fff; }
+#flash.fresh-deals .announcement-track { display: flex; align-items: center; width: max-content; animation: leopis-announcement-marquee 34s linear infinite; will-change: transform; }
+#flash.fresh-deals .announcement-segment { display: flex; flex: 0 0 auto; align-items: center; gap: .65rem; padding-right: 2.4rem; white-space: nowrap; }
+#flash.fresh-deals .announcement-title { color: #ffd987; font-size: .82rem; font-weight: 900; letter-spacing: .01em; }
+#flash.fresh-deals .announcement-separator { color: #f5a623; font-size: 1.15rem; line-height: 1; }
+#flash.fresh-deals .announcement-copy { color: rgba(255,255,255,.92); font-size: .78rem; font-weight: 600; letter-spacing: .005em; }
+#flash.fresh-deals .fresh-deals-cta { position: relative; z-index: 1; flex: 0 0 auto; min-height: 44px; padding: .45rem .8rem; border: 1px solid rgba(255,255,255,.35); border-radius: 9px; background: linear-gradient(135deg, #ffe5a1, #f5a623); color: #18263b; font-size: .75rem; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+#flash.fresh-deals .fresh-deals-cta:hover { filter: brightness(1.04); transform: translateY(-1px); }
+#flash.fresh-deals .fresh-deals-cta:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#flash.fresh-deals .fhead:hover .announcement-track, #flash.fresh-deals .fhead:focus-within .announcement-track { animation-play-state: paused; }
+@keyframes leopis-announcement-marquee { from { transform: translateX(0); } to { transform: translateX(-20%); } }
+#flash.fresh-deals .fstrip { margin-top: .35rem; padding: 2px 2px .35rem; scrollbar-width: thin; }
 #flash.fresh-deals .ftrack { gap: .55rem; }
 #flash.fresh-deals .fm { width: clamp(148px, 17vw, 178px); border-radius: 12px; scroll-snap-align: start; }
 #flash.fresh-deals .fmi img { object-fit: contain; }
+@media (prefers-reduced-motion: reduce) {
+  #flash.fresh-deals .announcement-track { width: 100%; min-width: 0; align-items: flex-start; animation: none; transform: none; will-change: auto; }
+  #flash.fresh-deals .announcement-segment:not(:first-child) { display: none; }
+  #flash.fresh-deals .announcement-segment:first-child { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; gap: .2rem .45rem; padding-right: 0; white-space: normal; }
+  #flash.fresh-deals .announcement-title { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  #flash.fresh-deals .announcement-separator { display: none; }
+  #flash.fresh-deals .announcement-copy { flex: 1 1 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+}
 
 #checkout { max-height: min(48dvh, 560px); overflow-y: auto; overscroll-behavior: contain; gap: .55rem; padding: .65rem .85rem max(.8rem, env(safe-area-inset-bottom)); flex: 0 1 auto; }
 #checkoutProgress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; list-style: none; margin: 0; padding: 0 0 .45rem; border-bottom: 1px solid var(--line-soft); }
@@ -799,11 +817,13 @@ footer { margin-top: 1.25rem; padding-block: 1.5rem; }
   .card small.code, .merchant-ref { font-size: .63rem; }
   .card .price { font-size: .9rem; }
   .add, .buy-now { min-height: 44px; padding: .5rem .3rem; font-size: .76rem; }
-  #flash.fresh-deals { margin: .5rem .55rem .2rem; padding: .65rem; }
-  #flash.fresh-deals .fhead { align-items: flex-start; }
-  #flash.fresh-deals h2 { font-size: 1.08rem; }
-  #flash.fresh-deals p { max-width: 40ch; font-size: .72rem; }
-  #flash.fresh-deals .fresh-deals-cta { width: 100%; min-height: 44px; }
+  #flash.fresh-deals { margin: .5rem .55rem .2rem; padding: .25rem 0 .4rem; }
+  #flash.fresh-deals .fhead { min-height: 46px; gap: .4rem; padding: 0 .35rem 0 .65rem; border-radius: 10px; }
+  #flash.fresh-deals .announcement-segment { gap: .4rem; padding-right: 1.8rem; }
+  #flash.fresh-deals .announcement-title { font-size: .8rem; }
+  #flash.fresh-deals .announcement-copy { font-size: .75rem; }
+  #flash.fresh-deals .fresh-deals-cta { min-height: 44px; padding: .35rem .55rem; font-size: .7rem; }
+  #flash.fresh-deals .fstrip { margin-top: .28rem; }
   #flash.fresh-deals .fm { width: 150px; }
   #cartDlg { width: 100%; height: 100dvh; max-width: none; max-height: 100dvh; margin: 0; border-radius: 0; }
   #cartDlg .dhead { padding: .65rem .8rem; }

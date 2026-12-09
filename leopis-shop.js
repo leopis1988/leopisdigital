@@ -915,7 +915,7 @@ const FL = {
   ta: {t: "புதிய சிறப்பு விலைகள்", s: "பதிவுசெய்யப்பட்ட தள்ளுபடி உள்ள பொருட்கள் மட்டும்; தற்போதைய மற்றும் முந்தைய விலை காட்டப்படும்.", e: "", b: "சிறப்பு விலைகளைப் பார்க்க", a: "அனைத்து பொருட்கள்", r: "வாடிக்கையாளர் மதிப்பீடு", faq: "அடிக்கடி கேட்கப்படும் கேள்விகள்"}
 };
 const fcss = document.createElement("style");
-  fcss.textContent = "#flash:not([hidden]){display:block}#flash[hidden]{display:none!important}.fhead{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}" +
+  fcss.textContent = "#flash:not([hidden]){display:block}#flash[hidden]{display:none!important}" +
   ".fstrip{overflow-x:auto;margin-top:.7rem;overscroll-behavior-x:contain;scroll-snap-type:x mandatory}.ftrack{display:flex;gap:.65rem;width:max-content;animation:none}" +
   ".fm{width:168px;flex:none;background:#fff;color:#0d327f;border:1px solid #e1e7f0;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;font:inherit}" +
   ".fmi{aspect-ratio:1;background:#f6f8fc}.fmi img{width:100%;height:100%;object-fit:contain;padding:.45rem;display:block}" +
@@ -954,12 +954,20 @@ function buildFlash(full) {
     flashPick = catalogOrder.filter(isFlash).slice(0, 12);
     if (!flashPick.length) { box.hidden = true; box.removeAttribute("aria-labelledby"); box.replaceChildren(); return; }
     box.hidden = false;
-    const txt = el("div"), heading = el("h2", "", "🔥 " + f.t); heading.id = "freshDealsHeading";
-    txt.append(heading, el("p", "", f.s));
+    const txt = el("div", "announcement-window"); txt.setAttribute("aria-hidden", "true");
+    const track = el("div", "announcement-track");
+    for (let i = 0; i < 5; i++) {
+      const message = el("div", "announcement-segment");
+      message.append(el("span", "announcement-title", "🔥 " + f.t), el("span", "announcement-separator", "•"), el("span", "announcement-copy", f.s));
+      track.append(message);
+    }
+    txt.append(track);
+    const sr = el("div", "flash-a11y"), heading = el("h2", "", f.t); heading.id = "freshDealsHeading";
+    sr.append(heading, el("p", "", f.s));
     const btn = el("button", "", flashOnly ? f.a : f.b);
     btn.type = "button"; btn.className = "fresh-deals-cta";
     btn.onclick = () => { flashOnly = !flashOnly; filter(); buildFlash(true); const target = $("#shop"); if (target) window.scrollTo({top: target.getBoundingClientRect().top + window.scrollY, behavior: "smooth"}); };
-    const head = el("div", "fhead"); head.append(txt, btn);
+    const head = el("div", "fhead"); head.append(sr, txt, btn);
     box.replaceChildren(head);
     if (flashPick.length) {
       const track = el("div", "ftrack"), strip = el("div", "fstrip");
