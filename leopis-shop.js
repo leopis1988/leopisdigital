@@ -201,7 +201,7 @@ function scoreSearch(p, query, terms, allowFuzzy = false) {
 const waUrl = msg => "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
 const askMsg = p => "Hi Leopis, I would like real photos and more details for: " + p.name + " (Code " + p.id + "). Price: " + money(pr(p)) + (p.warranty ? " | " + p.warranty : "");
 const productSlug = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
-const productUrl = p => new URL("/products/" + productSlug(p.name) + "--" + productSlug(p.id) + ".html", location.origin).href;
+const productUrl = p => new URL("/?p=" + encodeURIComponent(p.id), location.origin).href;
 async function copyProductUrl(url) {
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(url);
   const ta = el("textarea", "", url); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select();
@@ -587,11 +587,12 @@ function buyNow(id) {
 function renderCart() {
   const box = $("#cartItems"); box.replaceChildren();
   let sub = 0, count = 0, validIds = [];
-  Object.keys(cart).forEach(id => { if (!byId[id]) delete cart[id]; });
+  if (products.length) Object.keys(cart).forEach(id => { if (!byId[id]) delete cart[id]; });
   Object.entries(cart).forEach(([id, qty]) => {
+    count += Number(qty) || 0;
     const p = byId[id]; if (!p) return;
     validIds.push(id);
-    sub += pr(p) * qty; count += qty;
+    sub += pr(p) * qty;
     const row = el("div", "row"), photo = imgEl(p), details = el("div", "cart-product"), controls = el("div", "cart-controls"), q = el("div", "qty");
     photo.className = "cart-thumb"; photo.alt = pname(p);
     details.append(el("strong", "", pname(p)), el("small", "cart-code", t("code") + ": " + p.id), el("b", "", money(pr(p) * qty)));
@@ -697,7 +698,7 @@ async function loadProducts() {
     return rows.map(x => {
       const taxonomy = taxonomyMap[String(x.code || x.id).trim().toUpperCase()] || {};
       const p = {id: x.code || String(x.id), dbId: Number(x.id) || 0, name: x.name, name_si: x.name_si, name_ta: x.name_ta, description_si: x.description_si, description_ta: x.description_ta, category: taxonomy.category || x.category, price: Number(x.price), image: versionPhoto(fixImg(x.image || (x.images && x.images[0]) || ""), x.updated_at || x.created_at), images: Array.isArray(x.images) ? [...new Set(x.images.map(u => versionPhoto(fixImg(u), x.updated_at || x.created_at)).filter(Boolean))] : [], updatedAt: x.updated_at || x.created_at, createdAt: x.created_at,
-        description: x.description, subcategory: taxonomy.subcategory || x.subcategory, warranty: x.warranty, badge: x.badge,
+        description: x.description, subcategory: taxonomy.subcategory || x.subcategory, warranty: x.warranty, badge: x.badge, featured: x.featured ? true : null,
         merchant: resolveMerchant(x.merchant, {code: x.code || x.id, name: x.name, warranty: x.warranty, image: x.image, images: x.images}, taxonomy.merchant), addedAt: x.added_at || x.updated_at || x.created_at,
         oldPrice: x.market_price == null ? null : Number(x.market_price), discount: x.market_price == null ? null : Number(x.discount_percent),
         base: x.cost == null ? null : Number(x.cost),
@@ -713,7 +714,7 @@ async function loadProducts() {
       taxonomyMapPromise
     ]).then(([rows, taxonomyMap]) => rows.filter(p => !EXCLUDED_PRODUCT_IDS.has(String(p.id).toUpperCase())).map(p => {
       const taxonomy = taxonomyMap[String(p.id).trim().toUpperCase()] || {};
-      return {...p, merchant: resolveMerchant(p.merchant, p, taxonomy.merchant)};
+      return {...p, featured: p.featured ? true : null, merchant: resolveMerchant(p.merchant, p, taxonomy.merchant)};
     }));
   }
 }
@@ -822,10 +823,12 @@ function buildRows() {
   if (!products.length) return;
   if (!rowPick) {
     const fresh = catalogOrder.filter(p => newProductIds.has(String(p.id))).sort((a, b) => createdTime(b) - createdTime(a) || b.dbId - a.dbId).slice(0, 12);
-    rowPick = {n: fresh, t: homeOrder(products.filter(p => p.oldPrice && !fresh.includes(p))).slice(0, 12)};
+    const popular = catalogOrder.filter(p => p.featured || p.pinned || p.trending).filter(p => !fresh.includes(p));
+    rowPick = {n: fresh, b: (popular.length ? homeOrder(popular) : homeOrder(products.filter(p => p.oldPrice && !fresh.includes(p)))).slice(0, 12), t: homeOrder(products.filter(p => p.oldPrice && !fresh.includes(p))).slice(0, 12)};
   }
   const newSection = $("#new-section"); if (newSection) newSection.hidden = !rowPick.n.length;
-  [["#newArrivals", rowPick.n], ["#trending", rowPick.t]].forEach(([sel, list]) => { const b = $(sel); if (b) { b.replaceChildren(); list.forEach(p => b.append(miniCard(p))); } });
+  const bestSection = $("#best-section"); if (bestSection) bestSection.hidden = !rowPick.b.length;
+  [["#newArrivals", rowPick.n], ["#bestSellers", rowPick.b], ["#trending", rowPick.t]].forEach(([sel, list]) => { const b = $(sel); if (b) { b.replaceChildren(); list.forEach(p => b.append(miniCard(p))); } });
 }
 function miniCard(p) {
   const c = el("div", "fm"), im = el("div", "fmi");
