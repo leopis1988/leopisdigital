@@ -875,3 +875,29 @@ footer { margin-top: 1.25rem; padding-block: 1.5rem; }
 @keyframes leopis-whatsapp-pulse{0%,68%,100%{box-shadow:0 7px 22px rgba(10,40,25,.24),0 0 0 0 rgba(37,211,102,.38)}78%{box-shadow:0 7px 22px rgba(10,40,25,.24),0 0 0 9px rgba(37,211,102,0)}}
 @media(max-width:640px){.floating-whatsapp{right:max(.75rem,env(safe-area-inset-right));bottom:max(.75rem,env(safe-area-inset-bottom));min-height:3rem;padding:.68rem .8rem;font-size:.78rem}.floating-whatsapp svg{width:1.42rem;height:1.42rem}.cart-toast:not([hidden]) ~ .floating-whatsapp{bottom:max(6.4rem,calc(env(safe-area-inset-bottom) + 6.4rem))}}
 @media(prefers-reduced-motion:reduce){.floating-whatsapp{animation:none;transition:none}.floating-whatsapp:hover,.floating-whatsapp:focus-visible{transform:none}}
+
+
+/* Premium top announcement: normal-flow, timed, dismissible and never fixed over content. */
+.premium-announcement{max-height:0;overflow:hidden;background:#071a42;opacity:0;transition:max-height .72s cubic-bezier(.22,.8,.25,1),opacity .45s ease}
+.premium-announcement.is-open{max-height:430px;opacity:1}
+.premium-announcement__inner{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);min-height:300px;max-width:1440px;margin:0 auto;overflow:hidden;border:1px solid rgba(109,177,255,.62);border-top:0;border-radius:0 0 22px 22px;background:linear-gradient(112deg,#061a48 0%,#0b3da0 56%,#155ad2 100%);box-shadow:0 10px 34px rgba(2,25,79,.3),inset 0 0 0 1px rgba(255,255,255,.08)}
+.premium-announcement__inner::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 12% 20%,rgba(77,171,255,.28),transparent 34%),radial-gradient(circle at 80% 100%,rgba(29,96,226,.42),transparent 42%);pointer-events:none}
+.premium-announcement__inner::after{content:"";position:absolute;inset:-30% auto -30% -25%;z-index:2;width:18%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:premium-announcement-sweep 6.5s ease-in-out infinite;pointer-events:none}
+.premium-announcement__copy{position:relative;z-index:3;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.5rem;padding:2rem clamp(1.2rem,5vw,4.8rem);color:#fff}
+.premium-announcement__kicker{color:#a8d6ff;font-size:.7rem;font-weight:900;letter-spacing:.16em}
+.premium-announcement__copy h2{max-width:18ch;margin:.15rem 0 .1rem;color:#fff;font-size:clamp(1.6rem,3.5vw,3rem);line-height:1.03;letter-spacing:-.045em;text-wrap:balance;animation:premium-announcement-text-in .9s .1s both}
+.premium-announcement__copy p{max-width:48ch;margin:0;color:rgba(255,255,255,.9);font-size:clamp(.8rem,1.25vw,1rem);line-height:1.45}
+.premium-announcement__note{color:#c9dcff!important;font-size:.78rem!important}
+.premium-announcement__price-prompt{margin-top:.25rem;color:#fff;font-size:clamp(.9rem,1.55vw,1.2rem);letter-spacing:.04em}
+.premium-announcement__cta{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;margin-top:.25rem;padding:.75rem 1.15rem;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:#25d366;color:#062f1a;font-size:.78rem;font-weight:900;letter-spacing:.02em;text-decoration:none;box-shadow:0 7px 20px rgba(0,0,0,.2),0 0 0 0 rgba(37,211,102,.32);transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease}
+.premium-announcement__cta:hover,.premium-announcement__cta:focus-visible{background:#55e989;color:#042515;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.24),0 0 0 6px rgba(37,211,102,.16);text-decoration:none}
+.premium-announcement__cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.premium-announcement__cod{color:#d7e8ff;font-size:.75rem;font-weight:700}
+.premium-announcement__photo{position:relative;min-height:300px;background-image:linear-gradient(90deg,#0a2d78 0%,rgba(10,45,120,.5) 16%,rgba(10,45,120,0) 48%),url("images/announcements/sri-lankan-online-shopper.jpg");background-position:center;background-size:cover}
+.premium-announcement__close{position:absolute;top:.85rem;right:1rem;z-index:5;display:grid;place-items:center;width:2.15rem;height:2.15rem;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(2,20,58,.42);color:#fff;font-size:1.55rem;line-height:1;cursor:pointer;transition:background-color .2s ease,transform .2s ease}
+.premium-announcement__close:hover,.premium-announcement__close:focus-visible{background:rgba(2,20,58,.82);transform:rotate(90deg)}
+.premium-announcement__close:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes premium-announcement-sweep{0%,38%{left:-28%;opacity:0}48%{opacity:1}68%,100%{left:125%;opacity:0}}
+@keyframes premium-announcement-text-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){.premium-announcement.is-open{max-height:480px}.premium-announcement__inner{grid-template-columns:1fr;min-height:0;border-radius:0 0 16px 16px}.premium-announcement__copy{padding:1.45rem 1rem 1.1rem}.premium-announcement__copy h2{max-width:20ch;font-size:clamp(1.45rem,7.5vw,2.15rem)}.premium-announcement__copy p{font-size:.8rem}.premium-announcement__photo{min-height:150px;background-position:center 42%}.premium-announcement__close{top:.65rem;right:.65rem;width:1.95rem;height:1.95rem;font-size:1.3rem}}
+@media(prefers-reduced-motion:reduce){.premium-announcement,.premium-announcement__inner::after,.premium-announcement__copy h2{animation:none;transition:none}.premium-announcement__cta,.premium-announcement__close{transition:none}.premium-announcement__cta:hover,.premium-announcement__close:hover{transform:none}}

@@ -835,6 +835,28 @@ loadProducts().then(data => {
   view = products.slice();
   
 applyLang(); buildFlash(true); buildExtras();
+
+/* ===== Timed premium price-update announcement ===== */
+(function initPremiumAnnouncement() {
+  const banner = $("#leopis-announcement-banner");
+  if (!banner) return;
+  const close = banner.querySelector(".premium-announcement__close");
+  let hideTimer;
+  let cycleTimer;
+  const hide = () => { banner.classList.remove("is-open"); banner.setAttribute("aria-hidden", "true"); };
+  const show = () => {
+    window.clearTimeout(hideTimer);
+    banner.classList.add("is-open");
+    banner.setAttribute("aria-hidden", "false");
+    hideTimer = window.setTimeout(hide, 9500);
+  };
+  const schedule = () => {
+    window.clearInterval(cycleTimer);
+    cycleTimer = window.setInterval(show, 30000);
+  };
+  close?.addEventListener("click", () => { hide(); schedule(); });
+  window.setTimeout(() => { show(); schedule(); }, 700);
+})();
   const pid = new URLSearchParams(location.search).get("p"); if (pid && byId[pid]) openDetail(byId[pid]);
 }).catch(() => { $("#grid").append(el("p", "empty", "Could not load products.json")); });
 
